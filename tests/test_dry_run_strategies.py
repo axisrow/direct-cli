@@ -43,12 +43,20 @@ STRATEGIES_GET_NESTED_FIELD_NAME_OPTIONS = [
         "StrategyMaximumConversionRateFieldNames",
     ),
     (
+        "--strategy-maximum-visibility-field-names",
+        "StrategyMaximumVisibilityFieldNames",
+    ),
+    (
         "--strategy-pay-for-conversion-crr-field-names",
         "StrategyPayForConversionCrrFieldNames",
     ),
     (
         "--strategy-pay-for-conversion-field-names",
         "StrategyPayForConversionFieldNames",
+    ),
+    (
+        "--strategy-pay-for-conversion-max-profit-field-names",
+        "StrategyPayForConversionMaxProfitFieldNames",
     ),
     (
         "--strategy-pay-for-conversion-multiple-goals-field-names",
@@ -97,6 +105,30 @@ def test_strategies_get_nested_field_names_payload():
     assert params["StrategyPayForConversionMultipleGoalsFieldNames"] == [
         "WeeklySpendLimit",
         "PriorityGoals",
+    ]
+
+
+def test_strategies_get_new_nested_field_names_payload():
+    # Both *FieldNames params arrived in the live WSDL on 2026-12-28 (#992).
+    body = _read_dry_run(
+        "strategies",
+        "get",
+        "--ids",
+        "123",
+        "--strategy-maximum-visibility-field-names",
+        "WeeklySpendLimit,BidCeiling",
+        "--strategy-pay-for-conversion-max-profit-field-names",
+        "WeeklySpendLimit,CustomPeriodBudget",
+    )
+
+    params = body["params"]
+    assert params["StrategyMaximumVisibilityFieldNames"] == [
+        "WeeklySpendLimit",
+        "BidCeiling",
+    ]
+    assert params["StrategyPayForConversionMaxProfitFieldNames"] == [
+        "WeeklySpendLimit",
+        "CustomPeriodBudget",
     ]
 
 
@@ -606,3 +638,123 @@ def test_strategies_unarchive_payload():
         "method": "unarchive",
         "params": {"SelectionCriteria": {"Ids": [10]}},
     }
+
+
+def test_strategies_add_maximum_visibility_payload():
+    # StrategyMaximumVisibilityAddItem (live WSDL 2026-12-28, #992).
+    body = _dry_run(
+        "strategies",
+        "add",
+        "--name",
+        "Max Visibility",
+        "--type",
+        "MaximumVisibility",
+        "--weekly-spend-limit",
+        "500000000",
+        "--bid-ceiling",
+        "20000000",
+    )
+    s = body["params"]["Strategies"][0]
+    assert s == {
+        "Name": "Max Visibility",
+        "MaximumVisibility": {"WeeklySpendLimit": 500000000, "BidCeiling": 20000000},
+    }
+
+
+def test_strategies_add_pay_for_conversion_max_profit_custom_period_payload():
+    # StrategyPayForConversionMaxProfitAddItem has no BidCeiling: only
+    # WeeklySpendLimit or CustomPeriodBudget.
+    body = _dry_run(
+        "strategies",
+        "add",
+        "--name",
+        "Max Profit",
+        "--type",
+        "PayForConversionMaxProfit",
+        "--custom-period-spend-limit",
+        "1000000000",
+        "--custom-period-start-date",
+        "2026-06-01",
+        "--custom-period-end-date",
+        "2026-06-30",
+        "--custom-period-auto-continue",
+        "YES",
+    )
+    s = body["params"]["Strategies"][0]
+    assert s["PayForConversionMaxProfit"] == {
+        "CustomPeriodBudget": {
+            "SpendLimit": 1000000000,
+            "StartDate": "2026-06-01",
+            "EndDate": "2026-06-30",
+            "AutoContinue": "YES",
+        }
+    }
+
+
+def test_strategies_update_new_types_payload():
+    body = _dry_run(
+        "strategies",
+        "update",
+        "--id",
+        "42",
+        "--type",
+        "PayForConversionMaxProfit",
+        "--weekly-spend-limit",
+        "35000000",
+    )
+    s = body["params"]["Strategies"][0]
+    assert s == {
+        "Id": 42,
+        "PayForConversionMaxProfit": {"WeeklySpendLimit": 35000000},
+    }
+
+    body = _dry_run(
+        "strategies",
+        "update",
+        "--id",
+        "42",
+        "--type",
+        "MaximumVisibility",
+        "--bid-ceiling",
+        "30000000",
+    )
+    s = body["params"]["Strategies"][0]
+    assert s == {"Id": 42, "MaximumVisibility": {"BidCeiling": 30000000}}
+
+
+def test_strategies_new_types_reject_fields_they_do_not_have():
+    # Silent data loss guard: a flag outside the chosen subtype's WSDL
+    # item must raise, not be dropped.
+    result = _failing_run(
+        "strategies",
+        "add",
+        "--name",
+        "Max Profit",
+        "--type",
+        "PayForConversionMaxProfit",
+        "--bid-ceiling",
+        "20000000",
+        "--dry-run",
+    )
+    assert result.exit_code != 0
+    assert (
+        "--bid-ceiling is not valid for --type PayForConversionMaxProfit"
+        in result.output
+    )
+
+    result = _failing_run(
+        "strategies",
+        "update",
+        "--id",
+        "42",
+        "--type",
+        "MaximumVisibility",
+        "--minimum-exploration-budget",
+        "200000000",
+        "--dry-run",
+    )
+    assert result.exit_code != 0
+    assert (
+        "--minimum-exploration-budget is not valid for --type MaximumVisibility."
+        in result.output
+    )

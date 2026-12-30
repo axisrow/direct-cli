@@ -44,6 +44,10 @@ STRATEGY_TYPES = [
     "PayForConversionPerFilter",
     "PayForConversionCrr",
     "PayForConversionMultipleGoals",
+    # Live WSDL 2026-12-28 (#992): both were added to StrategyAddItem
+    # after the typed strategy flags landed.
+    "MaximumVisibility",
+    "PayForConversionMaxProfit",
 ]
 
 CPA_STRATEGY_TYPES = {
@@ -156,6 +160,16 @@ STRATEGY_FIELD_OPTIONS = {
     },
     "PayForConversionMultipleGoals": {
         "goal_id": "GoalId",
+        "weekly_spend_limit": "WeeklySpendLimit",
+    },
+    # StrategyMaximumVisibilityAddItem / StrategyPayForConversionMaxProfitAddItem
+    # (live WSDL 2026-12-28, #992). Both also take CustomPeriodBudget, built
+    # from the shared --custom-period-* flags: no per-type entry is needed.
+    "MaximumVisibility": {
+        "weekly_spend_limit": "WeeklySpendLimit",
+        "bid_ceiling": "BidCeiling",
+    },
+    "PayForConversionMaxProfit": {
         "weekly_spend_limit": "WeeklySpendLimit",
     },
 }
@@ -532,6 +546,13 @@ get = make_get_command(
             "request parameter per the StrategiesGetRequest WSDL.",
         ),
         (
+            "--strategy-maximum-visibility-field-names",
+            "StrategyMaximumVisibilityFieldNames",
+            "Comma-separated StrategyMaximumVisibilityFieldNames "
+            "(e.g. WeeklySpendLimit,BidCeiling). Sent as separate top-level "
+            "request parameter per the StrategiesGetRequest WSDL.",
+        ),
+        (
             "--strategy-pay-for-conversion-crr-field-names",
             "StrategyPayForConversionCrrFieldNames",
             "Comma-separated StrategyPayForConversionCrrFieldNames "
@@ -544,6 +565,13 @@ get = make_get_command(
             "Comma-separated StrategyPayForConversionFieldNames "
             "(e.g. Cpa,GoalId). Sent as separate top-level request parameter "
             "per the StrategiesGetRequest WSDL.",
+        ),
+        (
+            "--strategy-pay-for-conversion-max-profit-field-names",
+            "StrategyPayForConversionMaxProfitFieldNames",
+            "Comma-separated StrategyPayForConversionMaxProfitFieldNames "
+            "(e.g. WeeklySpendLimit,CustomPeriodBudget). Sent as separate "
+            "top-level request parameter per the StrategiesGetRequest WSDL.",
         ),
         (
             "--strategy-pay-for-conversion-multiple-goals-field-names",
