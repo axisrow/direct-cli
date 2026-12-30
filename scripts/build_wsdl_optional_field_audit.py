@@ -76,12 +76,10 @@ def _child_followup_for_path(
     wsdl_path: str,
 ) -> tuple[str, dict[str, str]] | None:
     parts = wsdl_path.split(".")
-    for size in range(len(parts), 0, -1):
-        prefix = ".".join(parts[:size])
-        entry = OPTIONAL_FIELD_CHILD_PREFIX_FOLLOWUPS.get((cli_group, cli_op, prefix))
-        if entry is not None:
-            return prefix, entry
-
+    # A component entry is a confirmed miss recorded for one WSDL field
+    # name, so it is checked before the prefix statements. Otherwise a
+    # field Yandex adds under a "covered" prefix inherits ``supported``
+    # (2026-12-28 refresh, #986).
     for component in parts:
         entry = OPTIONAL_FIELD_CHILD_COMPONENT_FOLLOWUPS.get(
             (cli_group, cli_op, component)
@@ -89,6 +87,12 @@ def _child_followup_for_path(
         if entry is not None:
             matched_path = ".".join(parts[: parts.index(component) + 1])
             return matched_path, entry
+
+    for size in range(len(parts), 0, -1):
+        prefix = ".".join(parts[:size])
+        entry = OPTIONAL_FIELD_CHILD_PREFIX_FOLLOWUPS.get((cli_group, cli_op, prefix))
+        if entry is not None:
+            return prefix, entry
     return None
 
 

@@ -29,6 +29,7 @@ be treated as WSDL/CLI parity breaks, not as expected milestone work.
 
 from __future__ import annotations
 
+import importlib.util
 import subprocess
 import sys
 from pathlib import Path
@@ -5170,9 +5171,30 @@ for _campaign_op in ("add", "update"):
             ),
         }
 
-OPTIONAL_FIELD_CHILD_COMPONENT_FOLLOWUPS: dict[tuple[str, str, str], dict[str, str]] = (
-    {}
-)
+# Component-level follow-ups, keyed by (cli_group, cli_op, WSDL field name).
+# A component entry outranks the prefix statements above it (see
+# _child_followup_for_path in scripts/build_wsdl_optional_field_audit.py):
+# a blanket "everything under this prefix is covered" claim must not mark a
+# field Yandex added later as supported. First used for the 2026-12-28 WSDL
+# refresh (#986): the campaign strategy fields below arrived after the typed
+# strategy flags landed in #362-#372 and have no CLI flag yet (#987).
+_CAMPAIGN_STRATEGY_FOLLOWUP_987: dict[str, str] = {
+    "status": "missing_followup",
+    "issue": "#987",
+    "note": (
+        "Live WSDL 2026-12-28: field added to campaign strategies after the "
+        "typed strategy flags landed; no CLI flag yet."
+    ),
+}
+OPTIONAL_FIELD_CHILD_COMPONENT_FOLLOWUPS: dict[tuple[str, str, str], dict[str, str]] = {
+    ("campaigns", op, component): dict(_CAMPAIGN_STRATEGY_FOLLOWUP_987)
+    for op in ("add", "update")
+    for component in (
+        "BudgetIncreasePercent",
+        "MaximumVisibility",
+        "PayForConversionMaxProfit",
+    )
+}
 
 OPTIONAL_FIELD_AUDIT: dict[tuple[str, str, str], dict[str, str]] = {
     ("keywords", "add", "AutotargetingSearchBidIsAuto"): {
@@ -5634,6 +5656,78 @@ def test_optional_field_audit_imports_are_cache_only(monkeypatch, tmp_path) -> N
         wsdl_coverage._cached_imported_xsd.cache_clear()
 
     assert not network_calls
+
+
+def _load_optional_field_audit_script():
+    """Load the audit builder as a module for in-process classification."""
+    script_path = (
+        Path(__file__).resolve().parents[1]
+        / "scripts"
+        / "build_wsdl_optional_field_audit.py"
+    )
+    spec = importlib.util.spec_from_file_location(
+        "build_wsdl_optional_field_audit", script_path
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_optional_field_component_followup_outranks_supported_prefix(
+    monkeypatch,
+) -> None:
+    """A confirmed miss for one WSDL field is not masked by a prefix claim.
+
+    Regression guard for the 2026-12-28 WSDL refresh (#986): 139 of the 166
+    new campaign rows inherited ``supported`` from blanket prefix
+    statements although no CLI flag exists for them.
+    """
+    script = _load_optional_field_audit_script()
+    monkeypatch.setattr(script, "OPTIONAL_FIELD_AUDIT", {})
+    monkeypatch.setattr(script, "OPTIONAL_FIELD_CLI_OPTIONS", {})
+    monkeypatch.setattr(script, "INTERNAL_VALIDATION", {})
+    monkeypatch.setattr(script, "OPTIONAL_FIELD_DEFAULT_FOLLOWUPS", {})
+    monkeypatch.setattr(
+        script,
+        "OPTIONAL_FIELD_CHILD_PREFIX_FOLLOWUPS",
+        {
+            ("campaigns", "add", "TextCampaign.BiddingStrategy"): {
+                "status": "supported",
+                "issue": "#364",
+                "note": "blanket prefix statement",
+            }
+        },
+    )
+    monkeypatch.setattr(
+        script,
+        "OPTIONAL_FIELD_CHILD_COMPONENT_FOLLOWUPS",
+        {
+            ("campaigns", "add", "BudgetIncreasePercent"): {
+                "status": "missing_followup",
+                "issue": "#987",
+                "note": "confirmed miss",
+            }
+        },
+    )
+
+    def classify(path: str) -> str:
+        row = {
+            "path": path,
+            "name": path.rsplit(".", 1)[-1],
+            "min_occurs": 0,
+            "depth": path.count(".") + 1,
+        }
+        return script._classify_row("campaigns", "add", row, set())[0]
+
+    assert (
+        classify("TextCampaign.BiddingStrategy.Search.AverageCpa.BudgetIncreasePercent")
+        == "missing_followup"
+    )
+    assert (
+        classify("TextCampaign.BiddingStrategy.Search.AverageCpa.WeeklySpendLimit")
+        == "supported"
+    )
 
 
 def test_optional_field_audit_report_is_current() -> None:
