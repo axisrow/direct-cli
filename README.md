@@ -65,6 +65,15 @@ direct masters copy 72349978
 direct masters copy 72349978 --launch
 ```
 
+`masters suspend` processes each distinct ID once, in input order. It clicks
+“Остановить кампанию” on the overview and, when the confirmation dialog
+appears, selects the stop option and confirms. After the first change to
+`SUSPENDED`, it waits 30 seconds and reloads the overview. A return to
+`ACTIVE` or an unreadable status fails that ID. The two readings cannot
+establish the cause or confirm what happened in a separate manual session.
+Check each affected ID in a freshly opened overview before retrying.
+If a manual stop is needed and authorized, verify it again after 30 seconds.
+
 `masters list` filters by status with `--status`
 (`not-archived`/`active`/`stopped`/`archived`/`all`, default `not-archived`).
 It always reads the logged-in browser session's own account — there is no

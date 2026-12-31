@@ -4979,6 +4979,72 @@ class TestMastersSuspendResumeCommand(unittest.TestCase):
         self.assertEqual(result.exit_code, 0, result.output)
         self.assertEqual(mock_resume.call_count, 1)
 
+    def _run_suspend_batch(self, ids):
+        """#993: a repeated ID must not re-stop a campaign after a reversal."""
+        clicks = []
+        checks = []
+
+        class Overview(FakePage):
+            def goto(self, url, wait_until=None):
+                super().goto(url, wait_until)
+                self.campaign = int(url.rstrip("/").split("/")[-1])
+                self._body_text = "Кампания активна"
+                if self.campaign in checks:
+                    if self.campaign == 2:
+                        self._body_text = "Кампания остановлена"
+                    elif self.campaign == 3:
+                        self._body_text = ""
+
+            def wait_for_timeout(self, timeout):
+                if timeout == 30_000:
+                    checks.append(self.campaign)
+                super().wait_for_timeout(timeout)
+
+        def stop():
+            clicks.append(page.campaign)
+            page._body_text = "Кампания остановлена"
+
+        page = Overview(
+            text_buttons={
+                "Остановить кампанию": _FakeGetByTextLocator(
+                    [_FakeTextLocatorHandle(visible=True, on_click=stop)]
+                )
+            }
+        )
+        with patch("direct_cli.commands.masters._with_session") as session:
+            session.side_effect = lambda ctx, hf, pd, cp, op: op(page)
+            result = self.runner.invoke(
+                cli, ["masters", "suspend", ids, "--format", "json"]
+            )
+
+        rows = [json.loads(line) for line in result.stdout.splitlines()]
+        self.assertEqual([row["CampaignId"] for row in rows], clicks)
+        self.assertEqual(checks, clicks)
+        return result, rows
+
+    def test_suspend_reversal_is_not_retried_for_duplicate_id(self):
+        result, rows = self._run_suspend_batch("1,1")
+        self.assertEqual(result.exit_code, 1, result.output)
+        self.assertEqual([row["CampaignId"] for row in rows], [1])
+        self.assertIn("did not hold", rows[0]["Error"])
+
+    def test_suspend_stable_after_reload(self):
+        result, rows = self._run_suspend_batch("2")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(rows, [{"CampaignId": 2, "Status": "SUSPENDED"}])
+
+    def test_suspend_checks_each_distinct_id_once_after_the_flip(self):
+        result, rows = self._run_suspend_batch("1,2,1,3")
+        self.assertEqual(result.exit_code, 2, result.output)
+        self.assertEqual([row["CampaignId"] for row in rows], [1, 2, 3])
+        self.assertIn("flipped to SUSPENDED", rows[0]["Error"])
+        self.assertIn("30s later shows 'ACTIVE'", rows[0]["Error"])
+        self.assertNotIn("server accepted", rows[0]["Error"])
+        self.assertEqual(rows[1], {"CampaignId": 2, "Status": "SUSPENDED"})
+        self.assertIn("unrecognised status", rows[2]["Error"])
+        self.assertNotIn("did not hold", rows[2]["Error"])
+        self.assertIn("Failed to suspend 2 of 3 campaign(s)", result.output)
+
     def test_suspend_continues_batch_past_a_failing_id(self):
         """Issue #766: a real 8-ID `masters suspend` aborted on the first ID,
         leaving the caller with no idea whether the other seven had even

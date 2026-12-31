@@ -469,12 +469,14 @@ def suspend(
     before reporting success, re-clicking if the first click was a silent
     no-op; idempotent if already stopped.
 
-    Every ID is attempted even if an earlier one fails, and each ID's
-    outcome (the row, or its error) is reported — see ``_run_per_id``.
+    Each distinct ID is attempted once in input order. After a status
+    change, the CLI reloads the overview after 30 seconds to verify it.
+    A failed check is reported without repeating the action.
     """
     from ..browser.masters import suspend_master
 
-    ids = parse_ids(campaign_ids) or []
+    # A duplicate ID could otherwise replay a stop after a reversal (#993).
+    ids = list(dict.fromkeys(parse_ids(campaign_ids) or []))
 
     _run_per_id(
         ctx,
