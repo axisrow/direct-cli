@@ -14,6 +14,7 @@ import pytest
 from click.testing import CliRunner, Result
 
 from direct_cli.cli import cli
+from direct_cli.wsdl_coverage import fetch_cached_wsdl, parse_wsdl_field_enums
 from tests.test_dry_run_shared import _dry_run, _failing_run, _read_dry_run, _rejected
 
 
@@ -35,6 +36,23 @@ def test_make_get_command_dry_run_needs_no_credentials():
         assert body["method"] == "get", argv
 
 
+def test_leads_get_explicit_fields_match_wsdl():
+    from direct_cli.commands.leads import LEAD_FIELDS
+
+    fields = parse_wsdl_field_enums(fetch_cached_wsdl("leads"))["LeadFieldEnum"]
+    assert set(fields) == set(LEAD_FIELDS)
+    body = _dry_run(
+        "leads", "get", "--turbo-page-ids", "1", "--fields", "Comment,TrackingParams"
+    )
+    assert body["params"]["FieldNames"] == ["Comment", "TrackingParams"]
+
+
+@pytest.mark.parametrize("fields", ["Id,Unknown", ", ,", ""])
+def test_leads_get_rejects_invalid_fields(fields):
+    result = _rejected("leads", "get", "--turbo-page-ids", "1", "--fields", fields)
+    assert result.exit_code == 2
+
+
 def test_leads_get_dry_run_builds_no_client():
     """#899: --dry-run prints the request without resolving credentials."""
     with patch("direct_cli.commands.leads.create_client") as mock_create:
@@ -48,6 +66,12 @@ def test_leads_get_dry_run_builds_no_client():
     body = json.loads(result.output)
     assert body["method"] == "get"
     assert body["params"]["SelectionCriteria"] == {"TurboPageIds": [1]}
+    assert body["params"]["FieldNames"] == [
+        "Id",
+        "SubmittedAt",
+        "TurboPageId",
+        "TurboPageName",
+    ]
 
 
 def test_get_selection_criteria_new_typed_flags_payloads():
