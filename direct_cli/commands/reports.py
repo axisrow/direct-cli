@@ -197,6 +197,7 @@ def build_report_request(
     order_by=(),
     goals=None,
     attribution_models=None,
+    include_subscription_discount=None,
 ):
     """
     Build the Reports API request body from CLI arguments.
@@ -216,6 +217,7 @@ def build_report_request(
         page_offset: Optional page offset for pagination.
         filters: Sequence of 'Field:Operator:Values' strings.
         order_by: Sequence of 'Field[:ASC|DESC]' strings.
+        include_subscription_discount: Omit the field for the API default if None.
 
     Returns:
         Reports API request body with CLI-normalized filters and field names.
@@ -287,6 +289,10 @@ def build_report_request(
         "IncludeDiscount": "YES" if include_discount else "NO",
     }
 
+    if include_subscription_discount is not None:
+        params["IncludeSubscriptionDiscount"] = (
+            "YES" if include_subscription_discount else "NO"
+        )
     if order_by:
         params["OrderBy"] = [_parse_order_by(o) for o in order_by]
     parsed_goals = _parse_goals(goals)
@@ -397,6 +403,11 @@ def reports():
     default=True,
     help="Include discounts in report (default: yes)",
 )
+@click.option(
+    "--include-subscription-discount/--no-include-subscription-discount",
+    default=None,
+    help="Apply the subscription discount to report costs (default: API setting)",
+)
 @click.option("--page-limit", type=int, default=None, help="Page limit for pagination")
 @click.option(
     "--page-offset", type=int, default=None, help="Page offset for pagination"
@@ -445,6 +456,7 @@ def get(
     language,
     include_vat,
     include_discount,
+    include_subscription_discount,
     page_limit,
     page_offset,
     filters,
@@ -463,6 +475,7 @@ def get(
         date_range_type=date_range_type.upper(),
         include_vat=include_vat,
         include_discount=include_discount,
+        include_subscription_discount=include_subscription_discount,
         page_limit=page_limit,
         page_offset=page_offset,
         filters=filters,

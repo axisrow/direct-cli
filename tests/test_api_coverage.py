@@ -2223,11 +2223,42 @@ class TestReportsCoverage:
         assert spec["field_compatibility"], "field_compatibility must not be empty"
         assert "Goals" in spec["report_definition_fields"]
         assert "AttributionModels" in spec["report_definition_fields"]
+        discount = spec["report_definition_fields"]["IncludeSubscriptionDiscount"]
+        assert discount["type"] == "YesNoEnum"
+        assert discount["required"] is False
         assert spec["field_usage"]["Clicks"] == {
             "FieldNames": True,
             "Filter.Field": True,
             "OrderBy.Field": True,
         }
+
+    @pytest.mark.parametrize(
+        "flags, expected",
+        [
+            ([], None),
+            (["--include-subscription-discount"], "YES"),
+            (["--no-include-subscription-discount"], "NO"),
+        ],
+    )
+    def test_reports_subscription_discount(self, flags, expected):
+        params = _dry_run(
+            "reports",
+            "get",
+            "--type",
+            "CAMPAIGN_PERFORMANCE_REPORT",
+            "--date-range-type",
+            "TODAY",
+            "--name",
+            "N",
+            "--fields",
+            "Date",
+            *flags,
+        )["body"]["params"]
+        if expected is None:
+            assert "IncludeSubscriptionDiscount" not in params
+        else:
+            assert params["IncludeSubscriptionDiscount"] == expected
+        assert params["IncludeDiscount"] == "YES"
 
     def test_cli_report_types_match_spec(self):
         """--type choices must match spec snapshot report_types."""
