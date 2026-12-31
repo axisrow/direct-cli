@@ -172,18 +172,10 @@ MOBILE_APP_NETWORK_BID_CEILING_SUBTYPES = {
     "AverageCpi",
     "WeeklyClickPackage",
 }
-MOBILE_APP_NETWORK_CUSTOM_PERIOD_SUBTYPES = {
-    "WbMaximumClicks",
-    "AverageCpc",
-    "AverageCpi",
-    "PayForInstall",
-}
-MOBILE_APP_NETWORK_BUDGET_TYPE_SUBTYPES = {
-    "WbMaximumClicks",
-    "AverageCpc",
-    "AverageCpi",
-    "PayForInstall",
-}
+# StrategyAverageCpi and StrategyPayForInstall allow WeeklySpendLimit
+# but declare neither CustomPeriodBudget nor BudgetType (#988).
+MOBILE_APP_NETWORK_CUSTOM_PERIOD_SUBTYPES = {"WbMaximumClicks", "AverageCpc"}
+MOBILE_APP_NETWORK_BUDGET_TYPE_SUBTYPES = {"WbMaximumClicks", "AverageCpc"}
 MOBILE_APP_NETWORK_AVERAGE_CPC_SUBTYPES = {"AverageCpc", "WeeklyClickPackage"}
 MOBILE_APP_NETWORK_AVERAGE_CPI_SUBTYPES = {"AverageCpi", "PayForInstall"}
 MOBILE_APP_NETWORK_CLICKS_PER_WEEK_SUBTYPES = {"WeeklyClickPackage"}
