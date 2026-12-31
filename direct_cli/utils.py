@@ -472,7 +472,6 @@ def _decimal_re(max_decimals: Optional[int]) -> "re.Pattern[str]":
 CONTRACT_TYPES = {
     "CONTRACT",
     "INTERMEDIARY_CONTRACT",
-    "ADDITIONAL_AGREEMENT",
 }
 
 CONTRACT_ACTION_TYPES = {
