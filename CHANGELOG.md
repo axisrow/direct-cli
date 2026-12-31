@@ -21,6 +21,19 @@
   the #904 API-credential bind gate per leaf (`browser_session_only`) —
   the `campaigns` group's API commands still require credentials.
   `masters list` itself is unchanged.
+- **`strategies`: `MaximumVisibility` and `PayForConversionMaxProfit`
+  strategy types from the live WSDL (#992, part of #986).**
+  `strategies add|update --type MaximumVisibility` accepts
+  `--weekly-spend-limit` / `--custom-period-*` and `--bid-ceiling`;
+  `--type PayForConversionMaxProfit` accepts `--weekly-spend-limit` /
+  `--custom-period-*`. `strategies get` gains
+  `--strategy-maximum-visibility-field-names` and
+  `--strategy-pay-for-conversion-max-profit-field-names`. The committed
+  WSDL cache is refreshed to the 2026-12-28 snapshot (`campaigns`,
+  `strategies`, `leads`, `general.xsd`, `generalclients.xsd`). The
+  campaign side of the same API change (`BudgetIncreasePercent` and the
+  two new strategy subtypes on `campaigns add|update`) is not implemented
+  yet and is recorded as `missing_followup` audit rows pointing at #987.
 
 ## 0.5.7 — 2026-11-11
 

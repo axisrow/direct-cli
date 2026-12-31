@@ -271,6 +271,7 @@
         <xsd:restriction base="xsd:string">
             <xsd:enumeration value="ALONE"/>
             <xsd:enumeration value="SUGGEST"/>
+            <xsd:enumeration value="ALICE"/>
         </xsd:restriction>
     </xsd:simpleType>
     <xsd:complexType name="Statistics">

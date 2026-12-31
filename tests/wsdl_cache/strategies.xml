@@ -30,6 +30,15 @@
                     <xsd:enumeration value="BidCeiling"/>
                 </xsd:restriction>
             </xsd:simpleType>
+            <xsd:simpleType name="StrategyMaximumVisibilityFieldEnum">
+                <xsd:restriction base="xsd:string">
+                    <xsd:enumeration value="WeeklySpendLimit"/>
+                    <xsd:enumeration value="WeeklyBudgetRollover"/>
+                    <xsd:enumeration value="CustomPeriodBudget"/>
+                    <xsd:enumeration value="BudgetType"/>
+                    <xsd:enumeration value="BidCeiling"/>
+                </xsd:restriction>
+            </xsd:simpleType>
             <xsd:simpleType name="StrategyMaximumConversionRateFieldEnum">
                 <xsd:restriction base="xsd:string">
                     <xsd:enumeration value="WeeklySpendLimit"/>
@@ -68,6 +77,13 @@
                     <xsd:enumeration value="CustomPeriodBudget"/>
                     <xsd:enumeration value="BudgetType"/>
                     <xsd:enumeration value="ExplorationBudget"/>
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="StrategyPayForConversionMaxProfitFieldEnum">
+                <xsd:restriction base="xsd:string">
+                    <xsd:enumeration value="WeeklySpendLimit"/>
+                    <xsd:enumeration value="CustomPeriodBudget"/>
+                    <xsd:enumeration value="BudgetType"/>
                 </xsd:restriction>
             </xsd:simpleType>
             <xsd:simpleType name="StrategyPayForConversionFieldEnum">
@@ -181,6 +197,7 @@
                     <xsd:enumeration value="PAY_FOR_CONVERSION"/> <!--+-->
                     <xsd:enumeration value="WB_MAXIMUM_CONVERSION_RATE"/> <!--+-->
                     <xsd:enumeration value="WB_MAXIMUM_CLICKS"/> <!--+-->
+                    <xsd:enumeration value="MAXIMUM_VISIBILITY"/> <!--+-->
                     <xsd:enumeration value="AVERAGE_CRR"/> <!--+-->
                     <xsd:enumeration value="PAY_FOR_CONVERSION_CRR"/> <!--+-->
                     <xsd:enumeration value="AVERAGE_CPC_PER_CAMPAIGN"/> <!--+-->
@@ -190,6 +207,7 @@
                     <xsd:enumeration value="PAY_FOR_CONVERSION_PER_CAMPAIGN"/> <!--+-->
                     <xsd:enumeration value="PAY_FOR_CONVERSION_PER_FILTER"/> <!--+-->
                     <xsd:enumeration value="MAX_PROFIT"/> <!--+-->
+                    <xsd:enumeration value="PAY_FOR_CONVERSION_MAX_PROFIT"/> <!--+-->
                     <xsd:enumeration value="AVERAGE_CPA_MULTIPLE_GOALS"/> <!--+-->
                     <xsd:enumeration value="PAY_FOR_CONVERSION_MULTIPLE_GOALS"/> <!--+-->
                     <xsd:enumeration value="UNKNOWN"/> <!--+-->
@@ -216,6 +234,13 @@
                 </xsd:sequence>
             </xsd:complexType>
             <xsd:complexType name="StrategyMaximumClicksAddItem">
+                <xsd:sequence>
+                    <xsd:element name="WeeklySpendLimit" type="xsd:long" minOccurs="0" maxOccurs="1"/>
+                    <xsd:element name="CustomPeriodBudget" type="ns:CustomPeriodBudget" minOccurs="0" maxOccurs="1"/>
+                    <xsd:element name="BidCeiling" type="xsd:long" minOccurs="0" maxOccurs="1"/>
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="StrategyMaximumVisibilityAddItem">
                 <xsd:sequence>
                     <xsd:element name="WeeklySpendLimit" type="xsd:long" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="CustomPeriodBudget" type="ns:CustomPeriodBudget" minOccurs="0" maxOccurs="1"/>
@@ -252,6 +277,12 @@
                     <xsd:element name="WeeklySpendLimit" type="xsd:long" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="CustomPeriodBudget" type="ns:CustomPeriodBudget" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="ExplorationBudget" type="ns:ExplorationBudget" minOccurs="0" maxOccurs="1"/>
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="StrategyPayForConversionMaxProfitAddItem">
+                <xsd:sequence>
+                    <xsd:element name="WeeklySpendLimit" type="xsd:long" minOccurs="0" maxOccurs="1"/>
+                    <xsd:element name="CustomPeriodBudget" type="ns:CustomPeriodBudget" minOccurs="0" maxOccurs="1"/>
                 </xsd:sequence>
             </xsd:complexType>
             <xsd:complexType name="StrategyPayForConversionAddItem">
@@ -355,6 +386,15 @@
                     <xsd:element name="BidCeiling" type="xsd:long" minOccurs="0" maxOccurs="1" nillable="true"/>
                 </xsd:sequence>
             </xsd:complexType>
+            <xsd:complexType name="StrategyMaximumVisibilityBase">
+                <xsd:sequence>
+                    <xsd:element name="WeeklySpendLimit" type="xsd:long" minOccurs="0" maxOccurs="1"
+                                 nillable="true"/>
+                    <xsd:element name="CustomPeriodBudget" type="ns:CustomPeriodBudget" minOccurs="0" maxOccurs="1"
+                                 nillable="true"/>
+                    <xsd:element name="BidCeiling" type="xsd:long" minOccurs="0" maxOccurs="1" nillable="true"/>
+                </xsd:sequence>
+            </xsd:complexType>
             <xsd:complexType name="StrategyMaximumConversionRateBase">
                 <xsd:sequence>
                     <xsd:element name="WeeklySpendLimit" type="xsd:long" minOccurs="0" maxOccurs="1"
@@ -391,6 +431,14 @@
                     <xsd:element name="CustomPeriodBudget" type="ns:CustomPeriodBudget" minOccurs="0" maxOccurs="1"
                                  nillable="true"/>
                     <xsd:element name="ExplorationBudget" type="ns:ExplorationBudget" minOccurs="0" maxOccurs="1" nillable="true"/>
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="StrategyPayForConversionMaxProfitBase">
+                <xsd:sequence>
+                    <xsd:element name="WeeklySpendLimit" type="xsd:long" minOccurs="0" maxOccurs="1"
+                                 nillable="true"/>
+                    <xsd:element name="CustomPeriodBudget" type="ns:CustomPeriodBudget" minOccurs="0" maxOccurs="1"
+                                 nillable="true"/>
                 </xsd:sequence>
             </xsd:complexType>
             <xsd:complexType name="StrategyPayForConversionBase">
@@ -527,10 +575,12 @@
                     <xsd:element name="CounterIds" type="general:ArrayOfLong" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="PriorityGoals" type="ns:PriorityGoalsArray" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="WbMaximumClicks" type="ns:StrategyMaximumClicksAddItem" minOccurs="0" maxOccurs="1"/>
+                    <xsd:element name="MaximumVisibility" type="ns:StrategyMaximumVisibilityAddItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="WbMaximumConversionRate" type="ns:StrategyMaximumConversionRateAddItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="AverageCpc" type="ns:StrategyAverageCpcAddItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="AverageCpa" type="ns:StrategyAverageCpaAddItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="MaxProfit" type="ns:StrategyMaxProfitAddItem" minOccurs="0" maxOccurs="1"/>
+                    <xsd:element name="PayForConversionMaxProfit" type="ns:StrategyPayForConversionMaxProfitAddItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="PayForConversion" type="ns:StrategyPayForConversionAddItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="AverageCpaPerCampaign" type="ns:StrategyAverageCpaPerCampaignAddItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="PayForConversionPerCampaign" type="ns:StrategyPayForConversionPerCampaignAddItem" minOccurs="0" maxOccurs="1"/>
@@ -547,6 +597,16 @@
             <xsd:complexType name="StrategyMaximumClicksGetItem">
                 <xsd:complexContent>
                     <xsd:extension base="ns:StrategyMaximumClicksBase">
+                        <xsd:sequence>
+                            <xsd:element name="WeeklyBudgetRollover" type="xsd:long" minOccurs="0" maxOccurs="1" nillable="true"/>
+                            <xsd:element name="BudgetType" type="ns:BudgetTypeEnum" minOccurs="0" maxOccurs="1"/>
+                        </xsd:sequence>
+                    </xsd:extension>
+                </xsd:complexContent>
+            </xsd:complexType>
+            <xsd:complexType name="StrategyMaximumVisibilityGetItem">
+                <xsd:complexContent>
+                    <xsd:extension base="ns:StrategyMaximumVisibilityBase">
                         <xsd:sequence>
                             <xsd:element name="WeeklyBudgetRollover" type="xsd:long" minOccurs="0" maxOccurs="1" nillable="true"/>
                             <xsd:element name="BudgetType" type="ns:BudgetTypeEnum" minOccurs="0" maxOccurs="1"/>
@@ -589,6 +649,15 @@
                     <xsd:extension base="ns:StrategyMaxProfitBase">
                         <xsd:sequence>
                             <xsd:element name="WeeklyBudgetRollover" type="xsd:long" minOccurs="0" maxOccurs="1" nillable="true"/>
+                            <xsd:element name="BudgetType" type="ns:BudgetTypeEnum" minOccurs="0" maxOccurs="1"/>
+                        </xsd:sequence>
+                    </xsd:extension>
+                </xsd:complexContent>
+            </xsd:complexType>
+            <xsd:complexType name="StrategyPayForConversionMaxProfitGetItem">
+                <xsd:complexContent>
+                    <xsd:extension base="ns:StrategyPayForConversionMaxProfitBase">
+                        <xsd:sequence>
                             <xsd:element name="BudgetType" type="ns:BudgetTypeEnum" minOccurs="0" maxOccurs="1"/>
                         </xsd:sequence>
                     </xsd:extension>
@@ -706,10 +775,12 @@
                     <xsd:element name="Name" type="xsd:string" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="StatusArchived" type="general:YesNoEnum" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="WbMaximumClicks" type="ns:StrategyMaximumClicksGetItem" minOccurs="0" maxOccurs="1"/>
+                    <xsd:element name="MaximumVisibility" type="ns:StrategyMaximumVisibilityGetItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="WbMaximumConversionRate" type="ns:StrategyMaximumConversionRateGetItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="AverageCpc" type="ns:StrategyAverageCpcGetItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="AverageCpa" type="ns:StrategyAverageCpaGetItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="MaxProfit" type="ns:StrategyMaxProfitGetItem" minOccurs="0" maxOccurs="1"/>
+                    <xsd:element name="PayForConversionMaxProfit" type="ns:StrategyPayForConversionMaxProfitGetItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="PayForConversion" type="ns:StrategyPayForConversionGetItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="AverageCpaPerCampaign" type="ns:StrategyAverageCpaPerCampaignGetItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="PayForConversionPerCampaign" type="ns:StrategyPayForConversionPerCampaignGetItem" minOccurs="0" maxOccurs="1"/>
@@ -742,6 +813,9 @@
                                 <xsd:element name="StrategyMaximumClicksFieldNames"
                                              type="ns:StrategyMaximumClicksFieldEnum" minOccurs="0"
                                              maxOccurs="unbounded"/>
+                                <xsd:element name="StrategyMaximumVisibilityFieldNames"
+                                             type="ns:StrategyMaximumVisibilityFieldEnum" minOccurs="0"
+                                             maxOccurs="unbounded"/>
                                 <xsd:element name="StrategyMaximumConversionRateFieldNames"
                                              type="ns:StrategyMaximumConversionRateFieldEnum" minOccurs="0"
                                              maxOccurs="unbounded"/>
@@ -750,6 +824,8 @@
                                 <xsd:element name="StrategyAverageCpaFieldNames" type="ns:StrategyAverageCpaFieldEnum"
                                              minOccurs="0" maxOccurs="unbounded"/>
                                 <xsd:element name="StrategyMaxProfitFieldNames" type="ns:StrategyMaxProfitFieldEnum"
+                                             minOccurs="0" maxOccurs="unbounded"/>
+                                <xsd:element name="StrategyPayForConversionMaxProfitFieldNames" type="ns:StrategyPayForConversionMaxProfitFieldEnum"
                                              minOccurs="0" maxOccurs="unbounded"/>
                                 <xsd:element name="StrategyPayForConversionFieldNames"
                                              type="ns:StrategyPayForConversionFieldEnum" minOccurs="0"
@@ -792,6 +868,11 @@
                     <xsd:extension base="ns:StrategyMaximumClicksBase"/>
                 </xsd:complexContent>
             </xsd:complexType>
+            <xsd:complexType name="StrategyMaximumVisibilityUpdateItem">
+                <xsd:complexContent>
+                    <xsd:extension base="ns:StrategyMaximumVisibilityBase"/>
+                </xsd:complexContent>
+            </xsd:complexType>
             <xsd:complexType name="StrategyMaximumConversionRateUpdateItem">
                 <xsd:complexContent>
                     <xsd:extension base="ns:StrategyMaximumConversionRateBase"/>
@@ -810,6 +891,11 @@
             <xsd:complexType name="StrategyMaxProfitUpdateItem">
                 <xsd:complexContent>
                     <xsd:extension base="ns:StrategyMaxProfitBase"/>
+                </xsd:complexContent>
+            </xsd:complexType>
+            <xsd:complexType name="StrategyPayForConversionMaxProfitUpdateItem">
+                <xsd:complexContent>
+                    <xsd:extension base="ns:StrategyPayForConversionMaxProfitBase"/>
                 </xsd:complexContent>
             </xsd:complexType>
             <xsd:complexType name="StrategyPayForConversionUpdateItem">
@@ -876,11 +962,13 @@
                     <xsd:element name="CounterIds" type="general:ArrayOfLong" minOccurs="0" maxOccurs="1" nillable="true"/>
                     <xsd:element name="PriorityGoals" type="ns:PriorityGoalsArray" minOccurs="0" maxOccurs="1" nillable="true"/>
                     <xsd:element name="WbMaximumClicks" type="ns:StrategyMaximumClicksUpdateItem" minOccurs="0" maxOccurs="1"/>
+                    <xsd:element name="MaximumVisibility" type="ns:StrategyMaximumVisibilityUpdateItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="WbMaximumConversionRate" type="ns:StrategyMaximumConversionRateUpdateItem"
                                  minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="AverageCpc" type="ns:StrategyAverageCpcUpdateItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="AverageCpa" type="ns:StrategyAverageCpaUpdateItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="MaxProfit" type="ns:StrategyMaxProfitUpdateItem" minOccurs="0" maxOccurs="1"/>
+                    <xsd:element name="PayForConversionMaxProfit" type="ns:StrategyPayForConversionMaxProfitUpdateItem" minOccurs="0" maxOccurs="1"/>
                     <xsd:element name="PayForConversion" type="ns:StrategyPayForConversionUpdateItem" minOccurs="0"
                                  maxOccurs="1"/>
                     <xsd:element name="AverageCpaPerCampaign" type="ns:StrategyAverageCpaPerCampaignUpdateItem"

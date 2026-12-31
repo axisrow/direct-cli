@@ -144,7 +144,6 @@
         <xsd:restriction base="xsd:string">
             <xsd:enumeration value="CONTRACT"/>
             <xsd:enumeration value="INTERMEDIARY_CONTRACT"/>
-            <xsd:enumeration value="ADDITIONAL_AGREEMENT"/>
         </xsd:restriction>
     </xsd:simpleType>
     <xsd:simpleType name="ContractActionTypeEnum">
@@ -336,6 +335,8 @@
         <xsd:sequence>
             <xsd:element name="AwaitingBonus" type="xsd:long" minOccurs="1" maxOccurs="1"/>
             <xsd:element name="AwaitingBonusWithoutNds" type="xsd:long" minOccurs="1" maxOccurs="1"/>
+            <xsd:element name="CashbackBalance" type="xsd:long" minOccurs="0" maxOccurs="1"/>
+            <xsd:element name="CashbackBalanceWithoutNds" type="xsd:long" minOccurs="0" maxOccurs="1"/>
         </xsd:sequence>
     </xsd:complexType>
     <xsd:complexType name="Representative">
