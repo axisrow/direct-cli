@@ -59,6 +59,7 @@ def build_add_block(
     text_search_custom_period_auto_continue,
     text_search_average_cpc,
     text_search_pay_cpa,
+    text_search_budget_increase_percent,
     text_search_clicks_per_week,
     text_search_reserve_return,
     text_search_roi_coef,
@@ -73,6 +74,7 @@ def build_add_block(
     text_network_custom_period_auto_continue,
     text_network_average_cpc,
     text_network_pay_cpa,
+    text_network_budget_increase_percent,
     text_network_clicks_per_week,
     text_network_reserve_return,
     text_network_roi_coef,
@@ -208,6 +210,7 @@ def build_add_block(
                 budget_type=None,
                 average_cpc=text_search_average_cpc,
                 pay_cpa=text_search_pay_cpa,
+                budget_increase_percent=text_search_budget_increase_percent,
                 clicks_per_week=text_search_clicks_per_week,
                 reserve_return=text_search_reserve_return,
                 roi_coef=text_search_roi_coef,
@@ -250,6 +253,7 @@ def build_add_block(
                 budget_type=None,
                 average_cpc=text_network_average_cpc,
                 pay_cpa=text_network_pay_cpa,
+                budget_increase_percent=text_network_budget_increase_percent,
                 clicks_per_week=text_network_clicks_per_week,
                 reserve_return=text_network_reserve_return,
                 roi_coef=text_network_roi_coef,
@@ -328,6 +332,7 @@ def build_update_block(params, sub_block):
     text_search_budget_type = params.text_search_budget_type
     text_search_average_cpc = params.text_search_average_cpc
     text_search_pay_cpa = params.text_search_pay_cpa
+    text_search_budget_increase_percent = params.text_search_budget_increase_percent
     text_search_clicks_per_week = params.text_search_clicks_per_week
     text_search_reserve_return = params.text_search_reserve_return
     text_search_roi_coef = params.text_search_roi_coef
@@ -346,6 +351,7 @@ def build_update_block(params, sub_block):
     text_network_budget_type = params.text_network_budget_type
     text_network_average_cpc = params.text_network_average_cpc
     text_network_pay_cpa = params.text_network_pay_cpa
+    text_network_budget_increase_percent = params.text_network_budget_increase_percent
     text_network_clicks_per_week = params.text_network_clicks_per_week
     text_network_reserve_return = params.text_network_reserve_return
     text_network_roi_coef = params.text_network_roi_coef
@@ -421,6 +427,9 @@ def build_update_block(params, sub_block):
             "--text-search-budget-type": text_search_budget_type,
             "--text-search-average-cpc": text_search_average_cpc,
             "--text-search-pay-cpa": text_search_pay_cpa,
+            "--text-search-budget-increase-percent": (
+                text_search_budget_increase_percent
+            ),
             "--text-search-clicks-per-week": text_search_clicks_per_week,
             "--text-search-reserve-return": text_search_reserve_return,
             "--text-search-roi-coef": text_search_roi_coef,
@@ -448,6 +457,9 @@ def build_update_block(params, sub_block):
             "--text-network-budget-type": text_network_budget_type,
             "--text-network-average-cpc": text_network_average_cpc,
             "--text-network-pay-cpa": text_network_pay_cpa,
+            "--text-network-budget-increase-percent": (
+                text_network_budget_increase_percent
+            ),
             "--text-network-clicks-per-week": text_network_clicks_per_week,
             "--text-network-reserve-return": text_network_reserve_return,
             "--text-network-roi-coef": text_network_roi_coef,
@@ -579,6 +591,7 @@ def build_update_block(params, sub_block):
                 budget_type=text_search_budget_type,
                 average_cpc=text_search_average_cpc,
                 pay_cpa=text_search_pay_cpa,
+                budget_increase_percent=text_search_budget_increase_percent,
                 clicks_per_week=text_search_clicks_per_week,
                 reserve_return=text_search_reserve_return,
                 roi_coef=text_search_roi_coef,
@@ -615,6 +628,7 @@ def build_update_block(params, sub_block):
                 budget_type=text_network_budget_type,
                 average_cpc=text_network_average_cpc,
                 pay_cpa=text_network_pay_cpa,
+                budget_increase_percent=text_network_budget_increase_percent,
                 clicks_per_week=text_network_clicks_per_week,
                 reserve_return=text_network_reserve_return,
                 roi_coef=text_network_roi_coef,

@@ -625,6 +625,11 @@ _TEXT_SEARCH_STRATEGY_OPTIONS = [
         help="TextCampaign Search strategy AverageCpc in micro-rubles",
     ),
     click.option(
+        "--text-search-budget-increase-percent",
+        type=click.IntRange(-(2**31), 2**31 - 1),
+        help="TextCampaign Search BudgetIncreasePercent for CPA and CRR strategies",
+    ),
+    click.option(
         "--text-search-pay-cpa",
         type=MICRO_RUBLES,
         help="TextCampaign Search StrategyPayForConversionAdd.Cpa in micro-rubles",
@@ -751,6 +756,11 @@ _TEXT_NETWORK_STRATEGY_OPTIONS = [
         "--text-network-average-cpc",
         type=MICRO_RUBLES,
         help="TextCampaign Network strategy AverageCpc in micro-rubles (#364)",
+    ),
+    click.option(
+        "--text-network-budget-increase-percent",
+        type=click.IntRange(-(2**31), 2**31 - 1),
+        help="TextCampaign Network BudgetIncreasePercent for CPA and CRR strategies",
     ),
     click.option(
         "--text-network-pay-cpa",

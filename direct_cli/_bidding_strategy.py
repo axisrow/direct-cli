@@ -1411,6 +1411,14 @@ _TEXT_SEARCH_SUPPORTS_AVERAGE_CPC = {
     "WeeklyClickPackage",  # optional
 }
 _TEXT_SEARCH_SUPPORTS_AVERAGE_CPA = {"AverageCpa"}
+_TEXT_BUDGET_INCREASE_PERCENT_SUBTYPES = {
+    "AverageCpa",
+    "AverageCpaMultipleGoals",
+    "AverageCrr",
+    "PayForConversion",
+    "PayForConversionCrr",
+    "PayForConversionMultipleGoals",
+}
 _TEXT_SEARCH_SUPPORTS_PAY_CPA = {"PayForConversion"}  # WSDL field name is "Cpa"
 _TEXT_SEARCH_SUPPORTS_GOAL_ID = {
     "WbMaximumConversionRate",
@@ -1676,6 +1684,7 @@ def _build_text_strategy_block(
     weekly_spend_limit: Optional[int],
     budget_type: Optional[str],
     average_cpc: Optional[int],
+    budget_increase_percent: Optional[int],
     pay_cpa: Optional[int],
     clicks_per_week: Optional[int],
     reserve_return: Optional[int],
@@ -1888,9 +1897,8 @@ def _build_text_strategy_block(
             block["GoalId"] = goal_id
     elif subtype == "NetworkDefault" and limit_percent is not None:
         block["LimitPercent"] = limit_percent
-    # WbMaximumClicks / MaxProfit / *MultipleGoals carry only the shared
-    # WeeklySpendLimit/BidCeiling/CustomPeriodBudget/ExplorationBudget tail.
-
+    if budget_increase_percent is not None:
+        block["BudgetIncreasePercent"] = budget_increase_percent
     if weekly_spend_limit is not None:
         block["WeeklySpendLimit"] = weekly_spend_limit
     if custom_period is not None:
@@ -1935,6 +1943,7 @@ def build_text_campaign_search_strategy(
     custom_period_auto_continue: Optional[str],
     budget_type: Optional[str],
     average_cpc: Optional[int],
+    budget_increase_percent: Optional[int],
     pay_cpa: Optional[int],
     clicks_per_week: Optional[int],
     reserve_return: Optional[int],
@@ -1967,6 +1976,7 @@ def build_text_campaign_search_strategy(
         "--text-search-custom-period-auto-continue": custom_period_auto_continue,
         "--text-search-budget-type": budget_type,
         "--text-search-average-cpc": average_cpc,
+        "--text-search-budget-increase-percent": budget_increase_percent,
         "--text-search-pay-cpa": pay_cpa,
         "--text-search-clicks-per-week": clicks_per_week,
         "--text-search-reserve-return": reserve_return,
@@ -2066,6 +2076,10 @@ def build_text_campaign_search_strategy(
             average_cpc,
             _TEXT_SEARCH_SUPPORTS_AVERAGE_CPC,
         ),
+        "--text-search-budget-increase-percent": (
+            budget_increase_percent,
+            _TEXT_BUDGET_INCREASE_PERCENT_SUBTYPES,
+        ),
         "--text-search-pay-cpa": (
             pay_cpa,
             _TEXT_SEARCH_SUPPORTS_PAY_CPA,
@@ -2141,6 +2155,7 @@ def build_text_campaign_search_strategy(
         weekly_spend_limit=weekly_spend_limit,
         budget_type=budget_type,
         average_cpc=average_cpc,
+        budget_increase_percent=budget_increase_percent,
         pay_cpa=pay_cpa,
         clicks_per_week=clicks_per_week,
         reserve_return=reserve_return,
@@ -3787,6 +3802,7 @@ def build_text_campaign_network_strategy(
     custom_period_auto_continue: Optional[str],
     budget_type: Optional[str],
     average_cpc: Optional[int],
+    budget_increase_percent: Optional[int],
     pay_cpa: Optional[int],
     clicks_per_week: Optional[int],
     reserve_return: Optional[int],
@@ -3824,6 +3840,7 @@ def build_text_campaign_network_strategy(
         "--text-network-custom-period-auto-continue": custom_period_auto_continue,
         "--text-network-budget-type": budget_type,
         "--text-network-average-cpc": average_cpc,
+        "--text-network-budget-increase-percent": budget_increase_percent,
         "--text-network-pay-cpa": pay_cpa,
         "--text-network-clicks-per-week": clicks_per_week,
         "--text-network-reserve-return": reserve_return,
@@ -3910,6 +3927,10 @@ def build_text_campaign_network_strategy(
             average_cpc,
             _TEXT_NETWORK_AVERAGE_CPC_SUBTYPES,
         ),
+        "--text-network-budget-increase-percent": (
+            budget_increase_percent,
+            _TEXT_BUDGET_INCREASE_PERCENT_SUBTYPES,
+        ),
         "--text-network-pay-cpa": (
             pay_cpa,
             _TEXT_NETWORK_PAY_CPA_SUBTYPES,
@@ -3989,6 +4010,7 @@ def build_text_campaign_network_strategy(
         weekly_spend_limit=weekly_spend_limit,
         budget_type=budget_type,
         average_cpc=average_cpc,
+        budget_increase_percent=budget_increase_percent,
         pay_cpa=pay_cpa,
         clicks_per_week=clicks_per_week,
         reserve_return=reserve_return,

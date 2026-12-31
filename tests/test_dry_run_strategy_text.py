@@ -5,6 +5,7 @@ See :mod:`tests.test_dry_run_shared` for the shared invocation helpers and
 ``tests/test_dry_run.py`` for the rationale behind the whole suite.
 """
 
+import pytest
 from click.testing import CliRunner
 
 from direct_cli.cli import cli
@@ -5147,3 +5148,85 @@ def test_campaigns_update_dynamic_text_search_average_cpa_with_exploration_paylo
             },
         },
     }
+
+
+@pytest.mark.parametrize("operation", ["add", "update"])
+@pytest.mark.parametrize("side", ["search", "network"])
+@pytest.mark.parametrize(
+    "strategy,subtype,details",
+    [
+        ("AVERAGE_CPA", "AverageCpa", "--average-cpa 100000000 --goal-id 1"),
+        (
+            "PAY_FOR_CONVERSION",
+            "PayForConversion",
+            "--text-{side}-pay-cpa 100000000 --goal-id 1",
+        ),
+        ("AVERAGE_CRR", "AverageCrr", "--crr 12 --goal-id 1"),
+        ("PAY_FOR_CONVERSION_CRR", "PayForConversionCrr", "--crr 12 --goal-id 1"),
+        (
+            "AVERAGE_CPA_MULTIPLE_GOALS",
+            "AverageCpaMultipleGoals",
+            "--priority-goals 1:60000000,2:40000000",
+        ),
+        (
+            "PAY_FOR_CONVERSION_MULTIPLE_GOALS",
+            "PayForConversionMultipleGoals",
+            "--priority-goals 1:60000000,2:40000000",
+        ),
+    ],
+)
+def test_text_budget_increase_percent(operation, side, strategy, subtype, details):
+    args = (
+        _cpa_base_args()
+        if operation == "add"
+        else ["campaigns", "update", "--id", "123", "--type", "TEXT_CAMPAIGN"]
+    )
+    percent = 10 if operation == "add" else 0
+    body = _dry_run(
+        *args,
+        f"--{side}-strategy",
+        strategy,
+        *details.format(side=side).split(),
+        f"--text-{side}-budget-increase-percent",
+        str(percent),
+    )
+    bidding = body["params"]["Campaigns"][0]["TextCampaign"]["BiddingStrategy"]
+    assert bidding[side.title()][subtype]["BudgetIncreasePercent"] == percent
+    other = "Network" if side == "search" else "Search"
+    assert "BudgetIncreasePercent" not in str(bidding.get(other))
+
+
+@pytest.mark.parametrize("side", ["search", "network"])
+@pytest.mark.parametrize("strategy", ["SERVING_OFF", "AVERAGE_CPC"])
+def test_text_budget_increase_percent_rejects_unsupported_strategy(side, strategy):
+    flag = f"--text-{side}-budget-increase-percent"
+    result = _rejected(*_cpa_base_args(), f"--{side}-strategy", strategy, flag, "10")
+    assert result.exit_code == 2
+    assert flag in result.output
+    assert not result.stdout
+
+
+@pytest.mark.parametrize("side", ["search", "network"])
+def test_text_budget_increase_percent_update_requires_matching_strategy(side):
+    result = _rejected(
+        "campaigns",
+        "update",
+        "--id",
+        "123",
+        "--type",
+        "TEXT_CAMPAIGN",
+        f"--text-{side}-budget-increase-percent",
+        "0",
+    )
+    assert result.exit_code == 2
+    assert f"--{side}-strategy" in result.output
+    assert not result.stdout
+
+
+@pytest.mark.parametrize("side", ["search", "network"])
+def test_text_budget_increase_percent_rejects_other_campaign_types(side):
+    flag = f"--text-{side}-budget-increase-percent"
+    result = _rejected(*_cpa_base_args()[:-1], "UNIFIED_CAMPAIGN", flag, "10")
+    assert result.exit_code == 2
+    assert flag in result.output
+    assert not result.stdout
