@@ -21,6 +21,7 @@
   "Provide a non-empty --notification-email": "Укажите непустой --notification-email",
   "Provide --email-subscription or an account news or warning flag": "Укажите --email-subscription или флаг новостей аккаунта или предупреждений",
   "Specify each email subscription only once": "Укажите каждую email-подписку только один раз",
+  "Specify each grant privilege only once": "Укажите каждое право доступа только один раз",
   "IMPORT_XLS=YES requires EDIT_CAMPAIGNS=YES": "Для IMPORT_XLS=YES требуется EDIT_CAMPAIGNS=YES",
   "--tin requires --tin-type": "Для --tin требуется --tin-type",
   "Organization member role": "Роль участника организации",

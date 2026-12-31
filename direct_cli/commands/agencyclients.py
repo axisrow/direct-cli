@@ -266,6 +266,8 @@ def add_passport_organization(
     if grants:
         permissions = parse_grant_specs(list(grants)) or []
         values = {item["Privilege"]: item["Value"] for item in permissions}
+        if len(values) != len(permissions):
+            raise click.UsageError(t("Specify each grant privilege only once"))
         if values.get("IMPORT_XLS") == "YES" and values.get("EDIT_CAMPAIGNS") != "YES":
             raise click.UsageError(t("IMPORT_XLS=YES requires EDIT_CAMPAIGNS=YES"))
         params["Grants"] = permissions

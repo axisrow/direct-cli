@@ -545,6 +545,21 @@ def test_passport_organization_rejects_invalid_input(args, message):
     assert message in result.output
 
 
+@pytest.mark.parametrize(
+    "grants",
+    [
+        ("IMPORT_XLS=YES", "IMPORT_XLS=NO"),
+        ("EDIT_CAMPAIGNS=NO", "EDIT_CAMPAIGNS=YES", "IMPORT_XLS=YES"),
+        ("EDIT_CAMPAIGNS=YES", " EDIT_CAMPAIGNS = YES "),
+    ],
+)
+def test_passport_organization_rejects_duplicate_grants(grants):
+    args = [arg for grant in grants for arg in ("--grant", grant)]
+    result = _rejected(*_PASSPORT, *_NOTIFICATION, "--send-warnings", *args)
+    assert result.exit_code == 2
+    assert "Specify each grant privilege only once" in result.output
+
+
 def test_agencyclients_add_passport_organization_member_payload():
     body = _dry_run(
         "agencyclients",
