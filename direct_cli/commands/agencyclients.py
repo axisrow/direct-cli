@@ -195,8 +195,25 @@ def add(
 @agencyclients.command(name="add-passport-organization")
 @click.option("--name", required=True, help="Organization name")
 @click.option("--currency", required=True, help="Account currency")
-@click.option("--notification-email", help="Notification email")
-@click.option("--notification-lang", help="Notification language")
+@click.option("--notification-email", required=True, help="Notification email")
+@click.option(
+    "--notification-lang",
+    required=True,
+    type=click.Choice(["RU", "UK", "EN", "TR"]),
+    help="Notification language",
+)
+@click.option(
+    "--email-subscription",
+    "email_subscriptions",
+    multiple=True,
+    help="Notification subscription as OPTION=YES|NO",
+)
+@click.option(
+    "--setting", "settings", multiple=True, help="Client setting as OPTION=YES|NO"
+)
+@click.option("--grant", "grants", multiple=True, help="Grant as PRIVILEGE=YES|NO")
+@click.option("--tin-type", help="TIN type")
+@click.option("--tin", help="Taxpayer identification number")
 @click.option(
     "--send-account-news/--no-send-account-news",
     default=None,
@@ -216,21 +233,46 @@ def add_passport_organization(
     currency,
     notification_email,
     notification_lang,
+    email_subscriptions,
+    settings,
+    grants,
+    tin_type,
+    tin,
     send_account_news,
     send_warnings,
     dry_run,
 ):
     """Add passport organization agency client"""
-    params = {
-        "Name": name,
-        "Currency": currency,
-        "Notification": _build_notification(
-            notification_email,
-            notification_lang,
-            send_account_news,
-            send_warnings,
-        ),
-    }
+    if not notification_email.strip():
+        raise click.UsageError(t("Provide a non-empty --notification-email"))
+    notification = _build_notification(
+        notification_email, notification_lang, send_account_news, send_warnings
+    )
+    subscriptions = notification.get("EmailSubscriptions", [])
+    subscriptions.extend(
+        parse_email_subscription_specs(list(email_subscriptions)) or []
+    )
+    if not subscriptions:
+        raise click.UsageError(
+            t("Provide --email-subscription or an account news or warning flag")
+        )
+    if len({item["Option"] for item in subscriptions}) != len(subscriptions):
+        raise click.UsageError(t("Specify each email subscription only once"))
+    notification["EmailSubscriptions"] = subscriptions
+
+    params = {"Name": name, "Currency": currency, "Notification": notification}
+    if settings:
+        params["Settings"] = parse_client_setting_specs(list(settings))
+    if grants:
+        permissions = parse_grant_specs(list(grants)) or []
+        values = {item["Privilege"]: item["Value"] for item in permissions}
+        if values.get("IMPORT_XLS") == "YES" and values.get("EDIT_CAMPAIGNS") != "YES":
+            raise click.UsageError(t("IMPORT_XLS=YES requires EDIT_CAMPAIGNS=YES"))
+        params["Grants"] = permissions
+    if tin and not tin_type:
+        raise click.UsageError(t("--tin requires --tin-type"))
+    if tin_type:
+        params["TinInfo"] = parse_tin_info(tin_type, tin)
 
     body = {"method": "addPassportOrganization", "params": params}
 
