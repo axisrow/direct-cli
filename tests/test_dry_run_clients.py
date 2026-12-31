@@ -429,6 +429,137 @@ def test_agencyclients_add_passport_organization_payload():
     }
 
 
+_PASSPORT = (
+    "agencyclients",
+    "add-passport-organization",
+    "--name",
+    "Org",
+    "--currency",
+    "RUB",
+)
+_NOTIFICATION = ("--notification-email", "ops@example.com", "--notification-lang", "EN")
+
+
+def test_passport_organization_typed_options():
+    params = _dry_run(
+        *_PASSPORT,
+        *_NOTIFICATION,
+        "--email-subscription",
+        "TRACK_MANAGED_CAMPAIGNS=YES",
+        "--email-subscription",
+        "RECEIVE_RECOMMENDATIONS=NO",
+        "--setting",
+        "DISPLAY_STORE_RATING=NO",
+        "--setting",
+        "CORRECT_TYPOS_AUTOMATICALLY=YES",
+        "--grant",
+        "EDIT_CAMPAIGNS=YES",
+        "--grant",
+        "IMPORT_XLS=YES",
+        "--grant",
+        "TRANSFER_MONEY=NO",
+        "--tin-type",
+        "LEGAL",
+        "--tin",
+        "0123456789",
+    )["params"]
+    assert params["Notification"]["EmailSubscriptions"] == [
+        {"Option": "TRACK_MANAGED_CAMPAIGNS", "Value": "YES"},
+        {"Option": "RECEIVE_RECOMMENDATIONS", "Value": "NO"},
+    ]
+    assert params["Settings"] == [
+        {"Option": "DISPLAY_STORE_RATING", "Value": "NO"},
+        {"Option": "CORRECT_TYPOS_AUTOMATICALLY", "Value": "YES"},
+    ]
+    assert params["Grants"] == [
+        {"Privilege": "EDIT_CAMPAIGNS", "Value": "YES"},
+        {"Privilege": "IMPORT_XLS", "Value": "YES"},
+        {"Privilege": "TRANSFER_MONEY", "Value": "NO"},
+    ]
+    assert params["TinInfo"] == {"TinType": "LEGAL", "Tin": "0123456789"}
+
+
+def test_passport_organization_mixed_subscriptions():
+    params = _dry_run(
+        *_PASSPORT,
+        *_NOTIFICATION,
+        "--no-send-warnings",
+        "--email-subscription",
+        "TRACK_MANAGED_CAMPAIGNS=YES",
+        "--tin-type",
+        "FOREIGN_LEGAL",
+    )["params"]
+    assert params["Notification"]["EmailSubscriptions"] == [
+        {"Option": "TRACK_POSITION_CHANGES", "Value": "NO"},
+        {"Option": "TRACK_MANAGED_CAMPAIGNS", "Value": "YES"},
+    ]
+    assert params["TinInfo"] == {"TinType": "FOREIGN_LEGAL"}
+
+
+@pytest.mark.parametrize(
+    "args, message",
+    [
+        ((), "--notification-email"),
+        (("--notification-email", "ops@example.com"), "--notification-lang"),
+        (
+            (
+                "--notification-email",
+                " ",
+                "--notification-lang",
+                "RU",
+                "--send-warnings",
+            ),
+            "--notification-email",
+        ),
+        (_NOTIFICATION, "--email-subscription"),
+        (
+            (
+                *_NOTIFICATION,
+                "--send-warnings",
+                "--email-subscription",
+                "TRACK_POSITION_CHANGES=NO",
+            ),
+            "only once",
+        ),
+        ((*_NOTIFICATION, "--email-subscription", "UNKNOWN=YES"), "UNKNOWN"),
+        (
+            (
+                *_NOTIFICATION,
+                "--send-warnings",
+                "--setting",
+                "SHARED_ACCOUNT_ENABLED=YES",
+            ),
+            "SHARED_ACCOUNT_ENABLED",
+        ),
+        (
+            (*_NOTIFICATION, "--send-warnings", "--grant", "IMPORT_XLS=YES"),
+            "EDIT_CAMPAIGNS",
+        ),
+        ((*_NOTIFICATION, "--send-warnings", "--tin", "0123456789"), "--tin-type"),
+        ((*_NOTIFICATION, "--send-warnings", "--tin-type", "UNKNOWN"), "--tin-type"),
+    ],
+)
+def test_passport_organization_rejects_invalid_input(args, message):
+    result = _rejected(*_PASSPORT, *args)
+    assert result.exit_code == 2
+    assert message in result.output
+
+
+@pytest.mark.parametrize(
+    "grants",
+    [
+        ("IMPORT_XLS=YES", "IMPORT_XLS=NO"),
+        ("EDIT_CAMPAIGNS=NO", "EDIT_CAMPAIGNS=YES", "IMPORT_XLS=YES"),
+        ("EDIT_CAMPAIGNS=YES", " EDIT_CAMPAIGNS = YES "),
+    ],
+)
+def test_passport_organization_rejects_duplicate_grants(grants):
+    args = [arg for grant in grants for arg in ("--grant", grant)]
+    result = _rejected(*_PASSPORT, *_NOTIFICATION, "--send-warnings", *args)
+    assert result.exit_code == 2
+    assert "Specify each grant privilege only once" in result.output
+
+
 def test_agencyclients_add_passport_organization_member_payload():
     body = _dry_run(
         "agencyclients",
