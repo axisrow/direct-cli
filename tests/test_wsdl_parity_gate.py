@@ -535,6 +535,29 @@ def test_silent_data_loss_rejected(
     )
 
 
+@pytest.mark.parametrize(
+    ("group", "flag", "value"),
+    [
+        ("campaigns", "--status", "ACTIVE"),
+        ("adgroups", "--status", "ACTIVE"),
+        ("retargeting", "--type", "AUDIENCE"),
+    ],
+)
+def test_update_rejects_fields_absent_from_wsdl(group, flag, value):
+    """An otherwise valid update must reject unsupported fields before output (#988)."""
+    runner = CliRunner()
+    result = runner.invoke(
+        cli, [group, "update", "--id", "1", "--name", "X", flag, value, "--dry-run"]
+    )
+    assert result.exit_code == 2, result.output
+    assert flag in result.output
+    assert '"params"' not in result.output
+
+    help_result = runner.invoke(cli, [group, "update", "--help"])
+    assert help_result.exit_code == 0, help_result.output
+    assert flag not in help_result.output
+
+
 # ---------------------------------------------------------------------------
 # Pattern C — WSDL minOccurs=1 not validated by CLI
 # ---------------------------------------------------------------------------

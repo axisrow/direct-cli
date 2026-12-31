@@ -1321,7 +1321,6 @@ def add(
 # of truth.
 _ADGROUPS_UPDATE_FLAG_FOR = {
     "name": "--name",
-    "status": "--status",
     "region_ids": "--region-ids",
     "domain_url": "--domain-url",
     "dynamic_feed": "--dynamic-feed",
@@ -1376,7 +1375,6 @@ def build_adgroup_update_object(*, adgroup_id, flags):
     # Unpack flags into locals so the dispatch body below is byte-identical to
     # the historical inline command body.
     name = flags.get("name")
-    status = flags.get("status")
     region_ids = flags.get("region_ids")
     domain_url = flags.get("domain_url")
     dynamic_feed = flags.get("dynamic_feed")
@@ -1464,8 +1462,6 @@ def build_adgroup_update_object(*, adgroup_id, flags):
     if name:
         adgroup_data["Name"] = name
 
-    if status:
-        adgroup_data["Status"] = status
     parsed_region_ids = _require_nonempty_ids_option(region_ids, "--region-ids")
     if parsed_region_ids is not None:
         adgroup_data["RegionIds"] = parsed_region_ids
@@ -1540,7 +1536,7 @@ def build_adgroup_update_object(*, adgroup_id, flags):
         raise click.UsageError(
             t(
                 "adgroups update requires at least one updatable field "
-                "(--name, --status, --region-ids, --negative-keywords, "
+                "(--name, --region-ids, --negative-keywords, "
                 "--negative-keyword-shared-set-ids, --tracking-params, "
                 "--domain-url, --dynamic-feed, --autotargeting-category, "
                 "--autotargeting-settings-* flags, --target-device-types, "
@@ -1774,7 +1770,6 @@ def _bulk_update_adgroups(ctx, *, from_file, adgroups_json, dry_run):
     help="Ad group ID (required in single-item mode; per row in --from-file mode)",
 )
 @click.option("--name", help="New ad group name")
-@click.option("--status", help="New status")
 @click.option("--region-ids", help="Comma-separated region IDs")
 @click.option(
     "--domain-url",
@@ -1908,7 +1903,6 @@ def update(
     ctx,
     adgroup_id,
     name,
-    status,
     region_ids,
     domain_url,
     dynamic_feed,
@@ -1946,7 +1940,6 @@ def update(
     """
     flags_local = {
         "name": name,
-        "status": status,
         "region_ids": region_ids,
         "domain_url": domain_url,
         "dynamic_feed": True if dynamic_feed else None,
