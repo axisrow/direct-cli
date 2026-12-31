@@ -703,3 +703,44 @@ def test_agencyclients_delete_rejects_non_positive_id(bad):
     result = CliRunner().invoke(cli, ["agencyclients", "delete", "--id", bad])
     assert result.exit_code == 2, result.output
     assert "is not in the range" in result.output
+
+
+def test_agencyclients_update_erir_payload():
+    body = _dry_run(
+        "agencyclients",
+        "update",
+        "--client-id",
+        "42",
+        "--erir-organization-name",
+        "X",
+        "--erir-contract-price-amount",
+        "120000.5",
+        "--erir-contract-price-including-vat",
+        "yes",
+        "--erir-contragent-tin-type",
+        "LEGAL",
+        "--erir-contragent-tin",
+        "1234567890",
+    )
+    assert body["params"]["Clients"] == [
+        {
+            "ClientId": 42,
+            "ErirAttributes": {
+                "Organization": {"Name": "X"},
+                "Contract": {"Price": {"Amount": 120000.5, "IncludingVat": "YES"}},
+                "Contragent": {"TinInfo": {"TinType": "LEGAL", "Tin": "1234567890"}},
+            },
+        }
+    ]
+
+
+def test_agencyclients_update_excludes_broken_contragent_kpp():
+    result = _rejected(
+        "agencyclients",
+        "update",
+        "--client-id",
+        "42",
+        "--erir-contragent-kpp",
+        "770201001",
+    )
+    assert "No such option '--erir-contragent-kpp'" in result.output

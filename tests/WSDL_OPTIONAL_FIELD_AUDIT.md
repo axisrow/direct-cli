@@ -13,7 +13,7 @@ be classified as `supported`, `missing_followup`, or `not_applicable`.
 |---|---:|
 | `missing_followup` | 166 |
 | `not_applicable` | 26 |
-| `supported` | 3266 |
+| `supported` | 3311 |
 
 ## Confirmed Follow-Ups
 
@@ -633,6 +633,51 @@ be classified as `supported`, `missing_followup`, or `not_applicable`.
 | `advideos.add` | `advideos.add` | `Url` | `string` | 0 | 1 | `supported` | --url |
 | `advideos.add` | `advideos.add` | `VideoData` | `base64Binary` | 0 | 1 | `supported` | --video-data, --video-file |
 | `advideos.add` | `advideos.add` | `Name` | `string` | 0 | 1 | `supported` | --name |
+| `agencyclients.update` | `agencyclients.update` | `ClientInfo` | `string` | 0 | 1 | `supported` | --client-info |
+| `agencyclients.update` | `agencyclients.update` | `Phone` | `string` | 0 | 1 | `supported` | --phone |
+| `agencyclients.update` | `agencyclients.update` | `Notification` | `NotificationUpdate` | 0 | 1 | `supported` | --email-subscription, --notification-email, --notification-lang |
+| `agencyclients.update` | `agencyclients.update` | `Notification.Email` | `string` | 0 | 1 | `supported` | --notification-email |
+| `agencyclients.update` | `agencyclients.update` | `Notification.EmailSubscriptions` | `EmailSubscriptionItem` | 0 | unbounded | `supported` | --email-subscription |
+| `agencyclients.update` | `agencyclients.update` | `Notification.EmailSubscriptions.Option` | `EmailSubscriptionEnum` | 1 | 1 | `supported` | --email-subscription |
+| `agencyclients.update` | `agencyclients.update` | `Notification.EmailSubscriptions.Value` | `YesNoEnum` | 1 | 1 | `supported` | --email-subscription |
+| `agencyclients.update` | `agencyclients.update` | `Notification.Lang` | `LangEnum` | 0 | 1 | `supported` | --notification-lang |
+| `agencyclients.update` | `agencyclients.update` | `Settings` | `ClientSettingUpdateItem` | 0 | unbounded | `supported` | --setting |
+| `agencyclients.update` | `agencyclients.update` | `Settings.Option` | `ClientSettingUpdateEnum` | 1 | 1 | `supported` | --setting |
+| `agencyclients.update` | `agencyclients.update` | `Settings.Value` | `YesNoEnum` | 1 | 1 | `supported` | --setting |
+| `agencyclients.update` | `agencyclients.update` | `TinInfo` | `TinInfoUpdate` | 0 | 1 | `supported` | --tin, --tin-type |
+| `agencyclients.update` | `agencyclients.update` | `TinInfo.TinType` | `TinTypeEnum` | 0 | 1 | `supported` | --tin-type |
+| `agencyclients.update` | `agencyclients.update` | `TinInfo.Tin` | `string` | 0 | 1 | `supported` | --tin |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes` | `ErirAttributesUpdate` | 0 | 1 | `supported` | --erir-contract-action-type, --erir-contract-date, --erir-contract-is-agency-payment, --erir-contract-number, --erir-contract-price-amount, --erir-contract-price-including-vat, --erir-contract-subject-type, --erir-contract-type, --erir-contragent-epay-number, --erir-contragent-name, --erir-contragent-oksm-number, --erir-contragent-phone, --erir-contragent-reg-number, --erir-contragent-tin, --erir-contragent-tin-type, --erir-organization-epay-number, --erir-organization-kpp, --erir-organization-name, --erir-organization-oksm-number, --erir-organization-okved-code, --erir-organization-reg-number |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Organization` | `OrgInfo` | 0 | 1 | `supported` | --erir-organization-epay-number, --erir-organization-kpp, --erir-organization-name, --erir-organization-oksm-number, --erir-organization-okved-code, --erir-organization-reg-number |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Organization.Name` | `string` | 0 | 1 | `supported` | --erir-organization-name |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Organization.Kpp` | `string` | 0 | 1 | `supported` | --erir-organization-kpp |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Organization.EpayNumber` | `string` | 0 | 1 | `supported` | --erir-organization-epay-number |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Organization.RegNumber` | `string` | 0 | 1 | `supported` | --erir-organization-reg-number |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Organization.OksmNumber` | `string` | 0 | 1 | `supported` | --erir-organization-oksm-number |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Organization.OkvedCode` | `string` | 0 | 1 | `supported` | --erir-organization-okved-code |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contract` | `ContractInfoUpdate` | 0 | 1 | `supported` | --erir-contract-action-type, --erir-contract-date, --erir-contract-is-agency-payment, --erir-contract-number, --erir-contract-price-amount, --erir-contract-price-including-vat, --erir-contract-subject-type, --erir-contract-type |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contract.Number` | `string` | 0 | 1 | `supported` | --erir-contract-number |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contract.Date` | `string` | 0 | 1 | `supported` | --erir-contract-date |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contract.Type` | `ContractTypeEnum` | 0 | 1 | `supported` | --erir-contract-type |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contract.ActionType` | `ContractActionTypeEnum` | 0 | 1 | `supported` | --erir-contract-action-type |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contract.SubjectType` | `ContractSubjectTypeEnum` | 0 | 1 | `supported` | --erir-contract-subject-type |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contract.IsAgencyPayment` | `YesNoEnum` | 0 | 1 | `supported` | --erir-contract-is-agency-payment |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contract.Price` | `ContractPrice` | 0 | 1 | `supported` | --erir-contract-price-amount, --erir-contract-price-including-vat |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contract.Price.Amount` | `decimal` | 1 | 1 | `supported` | --erir-contract-price-amount |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contract.Price.IncludingVat` | `YesNoEnum` | 1 | 1 | `supported` | --erir-contract-price-including-vat |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contragent` | `ContragentInfoUpdate` | 0 | 1 | `supported` | --erir-contragent-epay-number, --erir-contragent-name, --erir-contragent-oksm-number, --erir-contragent-phone, --erir-contragent-reg-number, --erir-contragent-tin, --erir-contragent-tin-type |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contragent.Name` | `string` | 0 | 1 | `supported` | --erir-contragent-name |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contragent.Phone` | `string` | 0 | 1 | `supported` | --erir-contragent-phone |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contragent.EpayNumber` | `string` | 0 | 1 | `supported` | --erir-contragent-epay-number |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contragent.RegNumber` | `string` | 0 | 1 | `supported` | --erir-contragent-reg-number |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contragent.OksmNumber` | `string` | 0 | 1 | `supported` | --erir-contragent-oksm-number |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contragent.TinInfo` | `TinInfoUpdate` | 0 | 1 | `supported` | --erir-contragent-tin, --erir-contragent-tin-type |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contragent.TinInfo.TinType` | `TinTypeEnum` | 0 | 1 | `supported` | --erir-contragent-tin-type |
+| `agencyclients.update` | `agencyclients.update` | `ErirAttributes.Contragent.TinInfo.Tin` | `string` | 0 | 1 | `supported` | --erir-contragent-tin |
+| `agencyclients.update` | `agencyclients.update` | `ClientId` | `long` | 1 | 1 | `supported` | covered by minOccurs>=1 parity gate |
+| `agencyclients.update` | `agencyclients.update` | `Grants` | `GrantItem` | 0 | unbounded | `supported` | --clear-grants, --grant |
+| `agencyclients.update` | `agencyclients.update` | `Grants.Privilege` | `PrivilegeEnum` | 1 | 1 | `supported` | --grant |
+| `agencyclients.update` | `agencyclients.update` | `Grants.Value` | `YesNoEnum` | 1 | 1 | `supported` | --grant |
 | `audiencetargets.add` | `audiencetargets.add` | `ContextBid` | `long` | 0 | 1 | `supported` | --bid |
 | `audiencetargets.add` | `audiencetargets.add` | `StrategyPriority` | `PriorityEnum` | 0 | 1 | `supported` | --priority |
 | `audiencetargets.add` | `audiencetargets.add` | `AdGroupId` | `long` | 1 | 1 | `supported` | covered by minOccurs>=1 parity gate |

@@ -590,6 +590,7 @@ COMMAND_WSDL_MAP: dict[tuple[str, str], tuple[str, str, str]] = {
     # the wrapper. Empty value means "no WSDL required-item check".
     ("bids", "set"): ("bids", "set", "Bids"),
     ("keywordbids", "set"): ("keywordbids", "set", "KeywordBids"),
+    ("agencyclients", "update"): ("agencyclients", "update", "Clients"),
     ("clients", "update"): ("clients", "update", "Clients"),
 }
 
@@ -597,6 +598,7 @@ COMMAND_WSDL_MAP: dict[tuple[str, str], tuple[str, str, str]] = {
 # kebab-case. Listed manually for fields where the conversion is not
 # mechanical (compound nouns, abbreviations, multi-source fields).
 WSDL_FIELD_TO_CLI_OPTION: dict[str, set[str]] = {
+    "ClientId": {"--client-id"},
     "AdGroupId": {"--adgroup-id", "--ad-group-id"},
     "CampaignId": {"--campaign-id"},
     "SmartTvAdjustment": {"--type"},
@@ -1900,6 +1902,9 @@ OPTIONAL_FIELD_CLI_OPTIONS: dict[tuple[str, str, str], set[str]] = {
     ("advideos", "add", "Url"): {"--url"},
     ("advideos", "add", "VideoData"): {"--video-data", "--video-file"},
     ("advideos", "add", "Name"): {"--name"},
+    ("agencyclients", "update", "Grants"): {"--grant", "--clear-grants"},
+    ("agencyclients", "update", "Grants.Privilege"): {"--grant"},
+    ("agencyclients", "update", "Grants.Value"): {"--grant"},
     ("clients", "update", "ClientInfo"): {"--client-info"},
     ("clients", "update", "Phone"): {"--phone"},
     ("clients", "update", "Notification"): {
@@ -2301,6 +2306,15 @@ OPTIONAL_FIELD_CLI_OPTIONS: dict[tuple[str, str, str], set[str]] = {
     ("vcards", "add", "PointOnMap.Y2"): {"--point-on-map-y2"},
     ("vcards", "add", "ContactPerson"): {"--contact-person"},
 }
+
+# AgencyClientUpdateItem extends ClientUpdateItem. Keep #889 clients-only.
+OPTIONAL_FIELD_CLI_OPTIONS.update(
+    {
+        ("agencyclients", "update", path): flags - {"--erir-contragent-kpp"}
+        for (group, op, path), flags in OPTIONAL_FIELD_CLI_OPTIONS.items()
+        if (group, op) == ("clients", "update")
+    }
+)
 
 for _campaign_op in ("add", "update"):
     _text_search_placement_flags = {
