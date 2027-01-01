@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -28,8 +29,8 @@ def _fetch_live() -> dict:
     return parse_reports_spec(raw)
 
 
-def _diff_list(section: str, cached: list, live: list) -> list:
-    """Return drift entries for a list section."""
+def _diff_names(section: str, cached: Iterable[str], live: Iterable[str]) -> list:
+    """Return drift entries for added or removed names."""
     cached_set = set(cached)
     live_set = set(live)
     added = sorted(live_set - cached_set)
@@ -68,9 +69,20 @@ def compute_drift(cached: dict, live: dict, missing_cache_count: int = 0) -> dic
     """Compare two spec dicts and return a drift report."""
     drift = []
 
-    for list_key in ("report_types", "date_range_types", "formats", "processing_modes"):
+    # Iterating mappings compares field and header names, ignoring description edits.
+    for section in (
+        "report_types",
+        "date_range_types",
+        "formats",
+        "processing_modes",
+        "report_definition_fields",
+        "selection_criteria_fields",
+        "filter_fields",
+        "order_by_fields",
+        "request_headers",
+    ):
         drift.extend(
-            _diff_list(list_key, cached.get(list_key, []), live.get(list_key, []))
+            _diff_names(section, cached.get(section, []), live.get(section, []))
         )
 
     drift.extend(
@@ -79,20 +91,6 @@ def compute_drift(cached: dict, live: dict, missing_cache_count: int = 0) -> dic
             live.get("field_compatibility", {}),
         )
     )
-
-    # Compare request_headers keys
-    cached_headers = set(cached.get("request_headers", {}).keys())
-    live_headers = set(live.get("request_headers", {}).keys())
-    added_headers = sorted(live_headers - cached_headers)
-    removed_headers = sorted(cached_headers - live_headers)
-    if added_headers or removed_headers:
-        drift.append(
-            {
-                "section": "request_headers",
-                "added": added_headers,
-                "removed": removed_headers,
-            }
-        )
 
     return {
         "sources_checked": len(REPORTS_SPEC_URLS),

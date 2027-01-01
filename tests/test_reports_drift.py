@@ -100,3 +100,32 @@ def test_drift_detects_changed_field_role():
     assert report["drift_count"] > 0
     changed = next(d for d in report["drift"] if "field_compatibility" in d["section"])
     assert changed is not None
+
+
+def test_drift_detects_request_field_changes():
+    import check_reports_drift as drift_module
+
+    cached = {
+        "report_definition_fields": {"IncludeDiscount": {}},
+        "selection_criteria_fields": {"DateFrom": {}},
+        "filter_fields": {"Operator": {}},
+        "order_by_fields": {"SortOrder": {}},
+    }
+    live = {
+        "report_definition_fields": {
+            "IncludeDiscount": {},
+            "IncludeSubscriptionDiscount": {},
+        },
+        "selection_criteria_fields": {},
+        "filter_fields": {},
+        "order_by_fields": {},
+    }
+    report = drift_module.compute_drift(cached, live)
+    assert report["drift_count"] == 4
+    changes = {entry["section"]: entry for entry in report["drift"]}
+    assert changes["report_definition_fields"]["added"] == [
+        "IncludeSubscriptionDiscount"
+    ]
+    assert changes["selection_criteria_fields"]["removed"] == ["DateFrom"]
+    assert changes["filter_fields"]["removed"] == ["Operator"]
+    assert changes["order_by_fields"]["removed"] == ["SortOrder"]

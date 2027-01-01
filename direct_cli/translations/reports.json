@@ -17,6 +17,7 @@
   "Return monetary values in micros": "Возвращать денежные значения в микро-единицах",
   "Accept-Language for the report": "Заголовок Accept-Language для отчёта",
   "Include VAT in report (default: yes)": "Включать НДС в отчёт (по умолчанию: да)",
+  "Apply the subscription discount to report costs (default: API setting)": "Учитывать абонемент на скидку в расходах (по умолчанию решает API)",
   "Include discounts in report (default: yes)": "Включать скидки в отчёт (по умолчанию: да)",
   "Page limit for pagination": "Размер страницы для постраничной выборки",
   "Page offset for pagination": "Смещение страницы для постраничной выборки",
