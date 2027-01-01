@@ -5,10 +5,14 @@ See :mod:`tests.test_dry_run_shared` for the shared invocation helpers and
 ``tests/test_dry_run.py`` for the rationale behind the whole suite.
 """
 
+from xml.etree import ElementTree
+
+import click
 import pytest
 from click.testing import CliRunner
 
 from direct_cli.cli import cli
+from direct_cli.wsdl_coverage import XSD_NS, fetch_cached_imported_xsd
 from tests.test_dry_run_shared import _dry_run, _read_dry_run, _rejected
 
 
@@ -179,6 +183,30 @@ def test_clients_update_erir_organization_payload():
             }
         }
     }
+
+
+def test_clients_update_contract_types_match_cached_xsd():
+    schema = ElementTree.fromstring(
+        fetch_cached_imported_xsd("http://api.direct.yandex.com/v5/generalclients")
+    )
+    values = schema.findall(
+        "xsd:simpleType[@name='ContractTypeEnum']/xsd:restriction/xsd:enumeration",
+        XSD_NS,
+    )
+    clients = cli.commands["clients"]
+    assert isinstance(clients, click.Group)
+    update = clients.commands["update"]
+    option = next(p for p in update.params if "--erir-contract-type" in p.opts)
+    assert isinstance(option.type, click.Choice)
+    assert set(option.type.choices) == {value.attrib["value"] for value in values}
+
+
+def test_clients_update_rejects_removed_contract_type():
+    result = _rejected(
+        "clients", "update", "--erir-contract-type", "ADDITIONAL_AGREEMENT"
+    )
+    assert result.exit_code == 2
+    assert "--erir-contract-type" in result.output
 
 
 def test_clients_update_erir_contract_payload():

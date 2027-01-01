@@ -7,11 +7,14 @@ See :mod:`tests.test_dry_run_shared` for the shared invocation helpers and
 
 import json
 from unittest.mock import patch
+from xml.etree import ElementTree
 
+import click
 import pytest
 from click.testing import CliRunner
 
 from direct_cli.cli import cli
+from direct_cli.wsdl_coverage import XSD_NS, fetch_cached_imported_xsd
 from tests.test_dry_run_shared import _dry_run, _ids_csv, _read_dry_run, _rejected
 
 
@@ -501,8 +504,28 @@ class TestBidModifiersAddPluralFields:
         assert "RegionalAdjustments" in item, f"got keys: {list(item.keys())}"
         assert isinstance(item["RegionalAdjustments"], list)
 
-    def test_serp_layout_plural(self):
+    @pytest.mark.parametrize("layout", ["ALONE", "SUGGEST", "ALICE"])
+    def test_serp_layout_plural(self, layout):
         body = _dry_run(
+            "bidmodifiers",
+            "add",
+            "--campaign-id",
+            "123",
+            "--type",
+            "SERP_LAYOUT_ADJUSTMENT",
+            "--value",
+            "105",
+            "--serp-layout",
+            layout.lower(),
+        )
+        item = body["params"]["BidModifiers"][0]
+        assert "SerpLayoutAdjustments" in item, f"got keys: {list(item.keys())}"
+        assert item["SerpLayoutAdjustments"] == [
+            {"BidModifier": 105, "SerpLayout": layout}
+        ]
+
+    def test_serp_layout_rejects_position_enum(self):
+        result = _rejected(
             "bidmodifiers",
             "add",
             "--campaign-id",
@@ -514,11 +537,24 @@ class TestBidModifiersAddPluralFields:
             "--serp-layout",
             "PREMIUMBLOCK",
         )
-        item = body["params"]["BidModifiers"][0]
-        assert "SerpLayoutAdjustments" in item, f"got keys: {list(item.keys())}"
-        assert item["SerpLayoutAdjustments"] == [
-            {"BidModifier": 105, "SerpLayout": "PREMIUMBLOCK"}
-        ]
+        assert result.exit_code == 2
+        assert "--serp-layout" in result.output
+
+    def test_serp_layout_choices_match_xsd(self):
+        schema = ElementTree.fromstring(
+            fetch_cached_imported_xsd("http://api.direct.yandex.com/v5/general")
+        )
+        values = schema.findall(
+            "xsd:simpleType[@name='SerpLayoutEnum']/xsd:restriction/xsd:enumeration",
+            XSD_NS,
+        )
+        group = cli.commands["bidmodifiers"]
+        assert isinstance(group, click.Group)
+        option = next(
+            p for p in group.commands["add"].params if "--serp-layout" in p.opts
+        )
+        assert isinstance(option.type, click.Choice)
+        assert set(option.type.choices) == {v.attrib["value"] for v in values}
 
     def test_income_grade_plural(self):
         body = _dry_run(

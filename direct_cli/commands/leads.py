@@ -5,12 +5,24 @@ Leads commands
 import click
 
 from ..api import client_from_ctx, create_client
+from ..i18n import t
 from ..output import format_output, handle_api_errors
 from ..utils import (
     build_common_params,
     get_default_fields,
-    parse_csv_strings,
+    parse_field_names_option,
     parse_ids,
+)
+
+# LeadFieldEnum includes optional data beyond the default projection.
+LEAD_FIELDS = (
+    "Id",
+    "SubmittedAt",
+    "TurboPageId",
+    "TurboPageName",
+    "Data",
+    "Comment",
+    "TrackingParams",
 )
 
 
@@ -48,7 +60,16 @@ def get(
     dry_run,
 ):
     """Get leads"""
-    field_names = parse_csv_strings(fields) or get_default_fields("leads")
+    field_names = parse_field_names_option("FieldNames", fields) or get_default_fields(
+        "leads"
+    )
+    unknown = [name for name in field_names if name not in LEAD_FIELDS]
+    if unknown:
+        raise click.UsageError(
+            t("Unknown --fields value(s): {arg0}. Allowed: {arg1}.").format(
+                arg0=", ".join(unknown), arg1=", ".join(LEAD_FIELDS)
+            )
+        )
 
     criteria = {"TurboPageIds": parse_ids(turbo_page_ids)}
     if datetime_from:

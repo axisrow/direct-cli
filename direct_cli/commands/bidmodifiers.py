@@ -265,7 +265,11 @@ _BIDMODIFIER_ALLOWED_EXTRA_FLAGS = {
 @click.option("--age", help="Demographics adjustment age value")
 @click.option("--retargeting-condition-id", type=int, help="Retargeting condition ID")
 @click.option("--region-id", type=int, help="Regional adjustment region ID")
-@click.option("--serp-layout", help="SERP layout adjustment value")
+@click.option(
+    "--serp-layout",
+    type=click.Choice(["ALONE", "SUGGEST", "ALICE"], case_sensitive=False),
+    help="SERP layout adjustment value",
+)
 @click.option("--income-grade", help="Income grade adjustment value")
 @click.option(
     "--operating-system-type",
