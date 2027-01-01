@@ -130,12 +130,6 @@ def add(ctx, name, description, list_type, rules, dry_run):
     ),
 )
 @click.option(
-    "--type",
-    "list_type",
-    type=click.Choice(_RETARGETING_LIST_TYPES, case_sensitive=False),
-    help="Retargeting list type",
-)
-@click.option(
     "--rule",
     "rules",
     multiple=True,
@@ -144,7 +138,7 @@ def add(ctx, name, description, list_type, rules, dry_run):
 @click.option("--dry-run", is_flag=True, help="Show request without sending")
 @click.pass_context
 @handle_api_errors
-def update(ctx, list_id, name, description, list_type, rules, dry_run):
+def update(ctx, list_id, name, description, rules, dry_run):
     """Update retargeting list"""
     _validate_description(description)
     list_data = {"Id": list_id}
@@ -152,8 +146,6 @@ def update(ctx, list_id, name, description, list_type, rules, dry_run):
         list_data["Name"] = name
     if description is not None:
         list_data["Description"] = description
-    if list_type:
-        list_data["Type"] = list_type
     if rules:
         list_data["Rules"] = parse_retargeting_rule_specs(list(rules))
     if len(list_data) == 1:

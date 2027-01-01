@@ -2906,7 +2906,6 @@ def add(
     "--id", "campaign_id", required=True, type=click.IntRange(min=1), help="Campaign ID"
 )
 @click.option("--name", help="New campaign name")
-@click.option("--status", help="New status")
 @click.option("--budget", type=MICRO_RUBLES, help="New daily budget in micro-rubles")
 @click.option("--start-date", help="New start date (YYYY-MM-DD)")
 @click.option("--end-date", help="New end date (YYYY-MM-DD)")
@@ -3918,7 +3917,6 @@ def update(
     ctx,
     campaign_id,
     name,
-    status,
     budget,
     start_date,
     end_date,
@@ -4142,9 +4140,6 @@ def update(
 
     if name:
         campaign_data["Name"] = name
-
-    if status:
-        campaign_data["Status"] = status
 
     if budget:
         campaign_data["DailyBudget"] = {

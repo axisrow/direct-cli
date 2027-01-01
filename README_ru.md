@@ -632,7 +632,7 @@ direct campaigns add --name "Уведомления+Расписание" --star
 direct campaigns add --name "UTM" --start-date 2026-06-01 --type TEXT_CAMPAIGN --tracking-params "utm_source=direct&utm_campaign={campaign_id}" --dry-run
 
 # Обновление и управление статусом
-direct campaigns update --id 12345 --name "Новое название" --status SUSPENDED --budget 100000000 --start-date 2024-02-10 --end-date 2024-03-01
+direct campaigns update --id 12345 --name "Новое название" --budget 100000000 --start-date 2024-02-10 --end-date 2024-03-01 --dry-run
 direct campaigns update --id 12345 --type TEXT_CAMPAIGN --tracking-params "utm_source=direct&utm_medium=cpc" --dry-run
 direct campaigns suspend --id 12345
 direct campaigns resume --id 12345

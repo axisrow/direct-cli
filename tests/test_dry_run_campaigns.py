@@ -8,6 +8,7 @@ See :mod:`tests.test_dry_run_shared` for the shared invocation helpers and
 import json
 from unittest.mock import patch
 
+import pytest
 from click.testing import CliRunner
 
 from direct_cli.cli import cli
@@ -2197,18 +2198,22 @@ def test_campaigns_add_mobile_app_network_wb_maximum_clicks_custom_period_payloa
     }
 
 
-def test_campaigns_add_mobile_app_average_cpi_network_custom_period_payload():
-    body = _dry_run(
+@pytest.mark.parametrize("strategy", ["AVERAGE_CPI", "PAY_FOR_INSTALL"])
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("add", "--name", "Mobile", "--start-date", "2026-06-01"),
+        ("update", "--id", "123"),
+    ],
+)
+def test_mobile_network_install_rejects_custom_period(strategy, args):
+    result = _rejected(
         "campaigns",
-        "add",
-        "--name",
-        "Mobile App Network CPI Custom Period",
-        "--start-date",
-        "2026-06-01",
+        *args,
         "--type",
         "MOBILE_APP_CAMPAIGN",
         "--network-strategy",
-        "AVERAGE_CPI",
+        strategy,
         "--mobile-network-average-cpi",
         "5000000",
         "--mobile-network-custom-period-spend-limit",
@@ -2220,21 +2225,12 @@ def test_campaigns_add_mobile_app_average_cpi_network_custom_period_payload():
         "--mobile-network-custom-period-auto-continue",
         "YES",
     )
-    network = body["params"]["Campaigns"][0]["MobileAppCampaign"]["BiddingStrategy"][
-        "Network"
-    ]
-    assert network == {
-        "BiddingStrategyType": "AVERAGE_CPI",
-        "AverageCpi": {
-            "AverageCpi": 5000000,
-            "CustomPeriodBudget": {
-                "SpendLimit": 1000000000,
-                "StartDate": "2026-06-01",
-                "EndDate": "2026-06-30",
-                "AutoContinue": "YES",
-            },
-        },
-    }
+    assert result.exit_code == 2
+    assert (
+        f"{strategy} does not accept MobileAppCampaign CustomPeriodBudget"
+        in result.output
+    )
+    assert '"params"' not in result.output
 
 
 def test_campaigns_add_mobile_app_rejects_missing_required_network_field():
@@ -3028,8 +3024,9 @@ def test_campaigns_update_mobile_app_average_cpc_network_weekly_budget_clears_cu
     }
 
 
-def test_campaigns_update_mobile_app_average_cpi_network_custom_period_payload():
-    body = _dry_run(
+@pytest.mark.parametrize("strategy", ["AVERAGE_CPI", "PAY_FOR_INSTALL"])
+def test_mobile_network_install_allows_weekly_limit_without_budget_type(strategy):
+    args = (
         "campaigns",
         "update",
         "--id",
@@ -3037,42 +3034,23 @@ def test_campaigns_update_mobile_app_average_cpi_network_custom_period_payload()
         "--type",
         "MOBILE_APP_CAMPAIGN",
         "--network-strategy",
-        "AVERAGE_CPI",
+        strategy,
         "--mobile-network-average-cpi",
         "5000000",
-        "--mobile-network-custom-period-spend-limit",
+        "--mobile-network-weekly-spend-limit",
         "1000000000",
-        "--mobile-network-custom-period-start-date",
-        "2026-06-01",
-        "--mobile-network-custom-period-end-date",
-        "2026-06-30",
-        "--mobile-network-custom-period-auto-continue",
-        "YES",
-        "--mobile-network-budget-type",
-        "CUSTOM_PERIOD_BUDGET",
     )
-    campaign = body["params"]["Campaigns"][0]
-    assert campaign == {
-        "Id": 123,
-        "MobileAppCampaign": {
-            "BiddingStrategy": {
-                "Network": {
-                    "BiddingStrategyType": "AVERAGE_CPI",
-                    "AverageCpi": {
-                        "AverageCpi": 5000000,
-                        "CustomPeriodBudget": {
-                            "SpendLimit": 1000000000,
-                            "StartDate": "2026-06-01",
-                            "EndDate": "2026-06-30",
-                            "AutoContinue": "YES",
-                        },
-                        "WeeklySpendLimit": None,
-                        "BudgetType": "CUSTOM_PERIOD_BUDGET",
-                    },
-                }
-            }
-        },
-    }
+    body = _dry_run(*args)
+    network = body["params"]["Campaigns"][0]["MobileAppCampaign"]["BiddingStrategy"][
+        "Network"
+    ]
+    subtype = "AverageCpi" if strategy == "AVERAGE_CPI" else "PayForInstall"
+    assert network[subtype] == {"AverageCpi": 5000000, "WeeklySpendLimit": 1000000000}
+
+    result = _rejected(*args, "--mobile-network-budget-type", "WEEKLY_BUDGET")
+    assert result.exit_code == 2
+    assert f"{strategy} does not accept --mobile-network-budget-type" in result.output
+    assert '"params"' not in result.output
 
 
 def test_campaigns_update_mobile_app_rejects_network_budget_type_without_matching_budget():  # noqa: E501

@@ -1791,6 +1791,14 @@ def test_adgroups_update_batch_rejects_unknown_field(tmp_path):
     assert "Unknown field 'foo' in ad group update row 1" in result.output
 
 
+def test_adgroups_update_batch_rejects_status(tmp_path):
+    path = _write_jsonl(tmp_path, [{"id": 5, "name": "X", "status": "ACTIVE"}])
+    result = _rejected("adgroups", "update", "--from-file", path)
+    assert result.exit_code == 2
+    assert "Unknown field 'status' in ad group update row 1" in result.output
+    assert '"params"' not in result.output
+
+
 def test_adgroups_update_batch_rejects_non_object_row(tmp_path):
     path = _write_jsonl(tmp_path, [[1, 2, 3]])
     result = _rejected("adgroups", "update", "--from-file", path)

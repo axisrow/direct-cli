@@ -39,12 +39,6 @@ _CASES = [
         {"Id": 5, "Name": "New"},
     ),
     (
-        "status",
-        ["--id", "5", "--status", "SUSPENDED"],
-        {"adgroup_id": 5, "flags": {"status": "SUSPENDED"}},
-        {"Id": 5, "Status": "SUSPENDED"},
-    ),
-    (
         "region",
         ["--id", "5", "--region-ids", "225,1"],
         {"adgroup_id": 5, "flags": {"region_ids": "225,1"}},

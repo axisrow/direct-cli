@@ -535,6 +535,29 @@ def test_silent_data_loss_rejected(
     )
 
 
+@pytest.mark.parametrize(
+    ("group", "flag", "value"),
+    [
+        ("campaigns", "--status", "ACTIVE"),
+        ("adgroups", "--status", "ACTIVE"),
+        ("retargeting", "--type", "AUDIENCE"),
+    ],
+)
+def test_update_rejects_fields_absent_from_wsdl(group, flag, value):
+    """An otherwise valid update must reject unsupported fields before output (#988)."""
+    runner = CliRunner()
+    result = runner.invoke(
+        cli, [group, "update", "--id", "1", "--name", "X", flag, value, "--dry-run"]
+    )
+    assert result.exit_code == 2, result.output
+    assert flag in result.output
+    assert '"params"' not in result.output
+
+    help_result = runner.invoke(cli, [group, "update", "--help"])
+    assert help_result.exit_code == 0, help_result.output
+    assert flag not in help_result.output
+
+
 # ---------------------------------------------------------------------------
 # Pattern C — WSDL minOccurs=1 not validated by CLI
 # ---------------------------------------------------------------------------
@@ -5543,6 +5566,59 @@ def test_optional_field_supported_options_reference_click_options() -> None:
         "Optional-field supported entries reference missing Click options: "
         f"{bad_options}"
     )
+
+
+@pytest.mark.parametrize("group", ["campaigns", "adgroups", "retargeting"])
+def test_update_options_have_wsdl_paths(group: str) -> None:
+    """Check the reverse direction too: a new public flag needs a schema path (#988)."""
+    service, operation, container = COMMAND_WSDL_MAP[group, "update"]
+    schema = get_operation_request_schema(fetch_cached_wsdl(service), operation)
+    paths = {row["path"] for row in iter_container_item_fields(schema, container)}
+    command = _click_command(group, "update")
+    assert command is not None, f"CLI command not registered: {group}.update"
+    visible = {
+        flag
+        for param in command.params
+        if isinstance(param, click.Option) and not param.hidden
+        for flag in param.opts + param.secondary_opts
+    }
+    # Transport controls never become item fields.
+    controls = {"--dry-run"}
+    if group == "adgroups":
+        controls.update({"--from-file", "--adgroups-json"})
+
+    mapped = set()
+    if "Id" in paths:
+        mapped.add("--id")
+    for (resource, op, path), flags in OPTIONAL_FIELD_CLI_OPTIONS.items():
+        if (resource, op) != (group, "update") or path not in paths:
+            continue
+        mapped.update(flags)
+        # The audit groups dynamic Network under #365. Reuse individual
+        # Search leaves only where the cached Network schema has the same path.
+        if (
+            path.startswith("DynamicTextCampaign.BiddingStrategy.Search.")
+            and len(flags) == 1
+            and path.replace(".Search.", ".Network.") in paths
+        ):
+            mapped.update(
+                flag.replace("--dyn-search-", "--dyn-network-") for flag in flags
+            )
+
+    if group == "campaigns":
+        if (
+            "DynamicTextCampaign.BiddingStrategy.Network.NetworkDefault.LimitPercent"
+            in paths
+        ):
+            mapped.add("--dyn-network-limit-percent")
+        if (
+            "CpmBannerCampaign.BiddingStrategy.Network.ManualCpm.WeeklySpendLimit"
+            in paths
+        ):
+            mapped.add("--strategy-weekly-spend-limit")
+
+    missing = sorted(visible - controls - mapped)
+    assert not missing, f"{group} update flags without a WSDL path: {missing}"
 
 
 def test_optional_field_default_followups_reference_issues() -> None:
