@@ -5575,6 +5575,7 @@ def test_update_options_have_wsdl_paths(group: str) -> None:
     schema = get_operation_request_schema(fetch_cached_wsdl(service), operation)
     paths = {row["path"] for row in iter_container_item_fields(schema, container)}
     command = _click_command(group, "update")
+    assert command is not None, f"CLI command not registered: {group}.update"
     visible = {
         flag
         for param in command.params
