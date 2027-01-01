@@ -3820,15 +3820,19 @@ def _suspend_or_resume(
     held_status = _wait_for_recognised_status(page)
     if held_status not in target_statuses:
         action = "suspend" if "SUSPENDED" in target_statuses else "resume"
+        delay = f"{_STATUS_HOLD_DELAY_MS / 1000:.0f}s"
+        if held_status is None:
+            raise BrowserSessionError(
+                f"Could not verify {action} of campaign {campaign_id}: the status "
+                f"flipped to {new_status}, but a fresh re-read {delay} later "
+                "returned unrecognised status text. Check the campaign in the "
+                "UI before retrying."
+            )
         raise BrowserSessionError(
             f"The {action} of campaign {campaign_id} did not hold: the status "
-            f"flipped to {new_status}, but a fresh re-read "
-            f"{_STATUS_HOLD_DELAY_MS / 1000:.0f}s later shows {held_status!r}. "
-            "The server accepted the change and then it was reverted from "
-            "Yandex's side (live 2026-10-29: individual campaigns bounce back "
-            "to ACTIVE within ~30s in any browser, while others from the same "
-            "batch hold). The action is NOT applied — check this campaign's "
-            "own settings in the UI before retrying."
+            f"flipped to {new_status}, but a fresh re-read {delay} later shows "
+            f"{held_status!r}. The cause is unknown. Treat the action as NOT "
+            "applied and check the campaign in the UI before retrying."
         )
 
     return {"CampaignId": campaign_id, "Status": new_status}
