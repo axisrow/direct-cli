@@ -5,6 +5,7 @@ AgencyClients commands
 import click
 
 from ..api import create_client
+from ._erir import erir_options, parse_erir_attributes
 from ._execute import execute_request
 from ._get import make_get_command
 from ..i18n import t
@@ -297,6 +298,7 @@ def add_passport_organization_member(
 @click.option("--tin-type", help="TIN type")
 @click.option("--tin", help="Taxpayer identification number")
 @click.option("--grant", "grants", multiple=True, help="Grant as PRIVILEGE=YES|NO")
+@erir_options
 @click.option("--clear-grants", is_flag=True, help="Clear all grants")
 @click.option("--dry-run", is_flag=True, help="Show request without sending")
 @click.pass_context
@@ -315,6 +317,7 @@ def update(
     grants,
     clear_grants,
     dry_run,
+    **erir,
 ):
     """Update agency client"""
     if grants and clear_grants:
@@ -333,6 +336,7 @@ def update(
             notification,
             parse_client_setting_specs(list(settings)),
             parse_tin_info(tin_type, tin),
+            erir_attributes=parse_erir_attributes(**erir),
         ),
     }
     if grants:
