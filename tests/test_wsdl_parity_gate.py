@@ -4675,6 +4675,22 @@ for _campaign_op in ("add", "update"):
         ("campaigns", _campaign_op, "CpmBannerCampaign.VideoTarget")
     ] = {"--video-target"}
 
+    for _side in ("Search", "Network"):
+        for _subtype in (
+            "AverageCpa",
+            "AverageCpaMultipleGoals",
+            "AverageCrr",
+            "PayForConversion",
+            "PayForConversionCrr",
+            "PayForConversionMultipleGoals",
+        ):
+            _path = (
+                f"TextCampaign.BiddingStrategy.{_side}.{_subtype}.BudgetIncreasePercent"
+            )
+            OPTIONAL_FIELD_CLI_OPTIONS[("campaigns", _campaign_op, _path)] = {
+                f"--text-{_side.lower()}-budget-increase-percent"
+            }
+
 OPTIONAL_FIELD_DEFAULT_FOLLOWUPS: dict[tuple[str, str], dict[str, str]] = {
     ("ads", "update"): {
         "issue": "#272",
